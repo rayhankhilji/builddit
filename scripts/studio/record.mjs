@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const FPS = 30;
+const FPS = 60;
 
 const types = { ".html": "text/html", ".json": "application/json", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 const server = createServer((req, res) => {
@@ -55,7 +55,7 @@ for (const scene of scenes) {
 
   const mp4 = join(outDir, `${scene}.mp4`);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-",
-    "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "60", mp4], { stdio: ["pipe", "inherit", "inherit"] });
+    "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "120", mp4], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((res, rej) => ff.on("close", (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
   for (let f = 0; f < frames; f++) {
     await page.evaluate((t) => window.seek(t), f / FPS);

@@ -1,5 +1,6 @@
 // Inlines the icons used by site/index.html as an SVG <symbol> sprite.
 // Sources (all open-source): Lucide (ISC), Primer Octicons (MIT), Simple Icons (CC0).
+// Needs (not kept in package.json, they are site-only): npm i --no-save simple-icons lucide-static @primer/octicons
 // Usage: node scripts/build-site-icons.mjs   (rewrites the block between the ICONS markers)
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -10,7 +11,7 @@ const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const si = require("simple-icons");
 
-const LUCIDE = ["copy", "check", "arrow-up-right", "arrow-right", "star", "book-open", "play", "pause", "corner-down-right"];
+const LUCIDE = ["copy", "check", "chevron-right", "book-open", "play", "pause", "star", "arrow-up-right", "shield-alert", "repeat-2", "wrench", "timer", "octagon-alert", "file-text", "gauge", "terminal"];
 const OCTICONS = [];
 const BRANDS = ["siAnthropic", "siClaude", "siCursor", "siGithub", "siGithubactions", "siVercel", "siLangchain", "siModelcontextprotocol", "siPython", "siNodedotjs", "siOllama"];
 

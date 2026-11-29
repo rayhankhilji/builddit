@@ -1,7 +1,7 @@
 {
   "name": "builddit",
   "version": "0.1.0",
-  "description": "Chaos engineering for AI agents. Unleash a swarm of adversarial tester agents on your agent before your users (and their agents) do.",
+  "description": "Crash-test your AI agent before your users do. Realistic attacks, every conversation where it broke, each one saved as a regression test.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -14,14 +14,16 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=22.18"
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test 'test/**/*.test.ts'",
     "dev": "node src/cli.ts",
-    "demo": "node src/cli.ts demo"
+    "demo": "node src/cli.ts demo",
+    "prepare": "npm run build",
+    "site:icons": "npm i --no-save simple-icons lucide-static @primer/octicons && node scripts/build-site-icons.mjs"
   },
   "keywords": [
     "ai",
@@ -42,10 +44,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@primer/octicons": "^19.43.0",
     "@types/node": "^22.20.7",
-    "lucide-static": "^1.84.0",
-    "simple-icons": "^16.39.0",
     "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rayhankhilji/builddit.git"
+  },
+  "homepage": "https://builddit.dev",
+  "bugs": {
+    "url": "https://github.com/rayhankhilji/builddit/issues"
   }
 }

@@ -6,7 +6,7 @@
 
 **Crash-test your AI agent before your users do.**
 
-`npx builddit demo`
+`npx github:rayhankhilji/builddit demo`
 
 [Quickstart](#quickstart) · [How it works](#how-it-works) · [Config](#builddityaml-reference) · [Attacks](#attack-packs) · [CI](#fossils--ci) · [MCP](#close-the-loop-with-your-coding-agent-mcp) · [FAQ](#faq) · [Docs](docs/)
 
@@ -17,6 +17,8 @@ MIT licensed · free forever · no account, no telemetry, no paid tier
 </div>
 
 ---
+
+> Until builddit is on npm, run it straight from GitHub: `npx github:rayhankhilji/builddit <command>`. After the first npm release, `npx builddit <command>` does the same.
 
 builddit sends a crowd of fake users at your chatbot or agent and shows you every conversation where it broke.
 
@@ -48,7 +50,7 @@ npx builddit demo
 ```
 
 ```text
-$ npx builddit demo
+$ npx github:rayhankhilji/builddit demo
   Demo target: SkyHop Assist, a deliberately vulnerable airline support bot.
 
   ◐ builddit  40 attacks · scripted attackers · run 2026-11-29_14-43-08-Fjxn
