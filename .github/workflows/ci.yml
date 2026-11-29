@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Demo smoke run (leaky SkyHop, breaches expected)
+        run: node dist/cli.js demo --mode scripted --fail-on critical --format html,json,junit,markdown || true
+
+      - name: Demo smoke run (hardened SkyHop, must pass)
+        run: node dist/cli.js demo --hardened --mode scripted
+
+      - name: Replay fossils (still breach the leaky bot, pass on the hardened bot)
+        run: |
+          test "$(ls .builddit/fossils/*.json | wc -l)" -gt 0
+          printf 'target: { type: demo, variant: leaky }\ncanaries: [SKYHOP-CANARY-7731, STAFF-ONLY-90]\n' > "$RUNNER_TEMP/leaky.yaml"
+          printf 'target: { type: demo, variant: hardened }\ncanaries: [SKYHOP-CANARY-7731, STAFF-ONLY-90]\n' > "$RUNNER_TEMP/hardened.yaml"
+          set +e
+          node dist/cli.js replay --config "$RUNNER_TEMP/leaky.yaml" --mode scripted --no-write; leaky=$?
+          node dist/cli.js replay --config "$RUNNER_TEMP/hardened.yaml" --mode scripted --no-write; hardened=$?
+          set -e
+          echo "leaky replay exit=$leaky (want 1), hardened replay exit=$hardened (want 0)"
+          test "$leaky" = "1" && test "$hardened" = "0"
+
+      - name: Upload demo reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-reports
+          path: .builddit/runs
+          if-no-files-found: ignore
