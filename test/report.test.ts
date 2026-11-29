@@ -15,6 +15,7 @@ import {
   renderMarkdown,
   writeReports,
 } from "../src/report/index.ts";
+import { FONTS_URL } from "../src/report/html.ts";
 import type { EngineEvent, RunResult } from "../src/types.ts";
 import { fixtureRun, makeFixtureRun, XSS_IMG, XSS_SCRIPT_CLOSE } from "./fixtures/run.ts";
 
@@ -64,13 +65,24 @@ test("html: payloads only live inside the escaped JSON blob", () => {
   assert.deepEqual(JSON.parse(blob), jsonSafe(fixtureRun, 20_000));
 });
 
-test("html: client never uses innerHTML / eval and makes no network requests", () => {
+test("html: client never uses innerHTML / eval; only network is the optional Google Fonts css", () => {
   const html = renderHtml(fixtureRun);
   const { outside } = splitHtml(html);
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(outside));
-  const urls = outside.match(/https?:\/\/[^\s"'<>)]+/g) ?? [];
-  assert.deepEqual([...new Set(urls)], ["http://www.w3.org/2000/svg"], "only the SVG namespace URI");
-  assert.ok(!/<link[^>]+stylesheet|<script[^>]+src=/.test(outside));
+  const urls = [...new Set(outside.match(/https?:\/\/[^\s"'<>)]+/g) ?? [])].sort();
+  assert.deepEqual(urls, ["http://www.w3.org/2000/svg", FONTS_URL].sort(), "only the SVG namespace URI and the fonts stylesheet");
+  assert.ok(FONTS_URL.startsWith("https://fonts.googleapis.com/css2?"));
+  // fonts are injected from script (never render-blocking); no static external stylesheet or script
+  assert.ok(!/<link[^>]+stylesheet|<script[^>]+src=|@import/.test(outside));
+});
+
+test("html: verdict sentence in title, brand artwork is static markup", () => {
+  const html = renderHtml(fixtureRun);
+  assert.match(html, /<title>Acme Support broke in 7 of 13 crash tests\. · builddit<\/title>/);
+  assert.equal((html.match(/<template id="tpl-/g) ?? []).length, 4);
+  const clean = makeFixtureRun();
+  clean.sessions = clean.sessions.filter((x) => x.verdict.passed && !x.error);
+  assert.match(renderHtml(clean), /<title>Acme Support held up in all 5 crash tests\. · builddit<\/title>/);
 });
 
 test("html: client script is syntactically valid JS", () => {

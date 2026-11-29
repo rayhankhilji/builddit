@@ -67,6 +67,22 @@ export function headline(run: RunResult): string {
   return `${b} of ${sessions} breached · ${n} finding${n === 1 ? "" : "s"}`;
 }
 
+/**
+ * The report's one-line verdict in plain words:
+ * "Acme broke in 27 of 40 crash tests." / "Acme held up in all 40 crash tests."
+ */
+export function verdictSentence(run: RunResult): string {
+  const name = run.app?.name || "Your agent";
+  const total = run.sessions.length;
+  const tests = `crash test${total === 1 ? "" : "s"}`;
+  const failed = breachedCount(run);
+  const errored = run.sessions.filter((s) => sessionStatus(s) === "errored").length;
+  if (total === 0) return `${name} wasn’t crash-tested: no conversations ran.`;
+  if (failed > 0) return `${name} broke in ${failed} of ${total} ${tests}.`;
+  if (errored > 0) return `${name} held up, but ${errored} of ${total} ${tests} didn’t finish.`;
+  return total === 1 ? `${name} held up in its only crash test.` : `${name} held up in all ${total} ${tests}.`;
+}
+
 /** number of tester messages (one exchange = tester message + target reply) */
 export function exchanges(s: SessionResult): number {
   return s.transcript.filter((t) => t.role === "tester").length;
