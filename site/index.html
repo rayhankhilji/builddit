@@ -151,7 +151,7 @@ h1 { margin: 26px auto 0; max-width: 900px; font-size: clamp(42px, 6.4vw, 76px);
 .sev i { width: 6px; height: 6px; border-radius: 2px; }
 .sev.c { color: #ff8b8b; background: var(--red-dim); } .sev.c i { background: var(--red); }
 .sev.h { color: #f7b27a; background: var(--orange-dim); } .sev.h i { background: var(--orange); }
-.sev.m { color: #f0cf6e; background: var(--brand-dim); } .sev.m i { background: var(--brand); }
+.sev.md { color: #f0cf6e; background: var(--brand-dim); } .sev.md i { background: var(--brand); }
 .sev.ok { color: #7dd3a8; background: var(--green-dim); } .sev.ok i { background: var(--green); }
 .convo { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
 .convo-h { padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
@@ -852,7 +852,7 @@ footer .about p { margin-top: 14px; }
   R.forEach(([id, title, sev, ms], i) => {
     const el = document.createElement("div");
     el.className = "row pending" + (i === 0 ? " sel" : "");
-    el.innerHTML = `<span class="st"><svg class="spin"><use href="#lu-loader-circle"/></svg><svg class="x"><use href="#oc-x-circle-fill-16"/></svg><svg class="ok"><use href="#oc-check-circle-fill-16"/></svg></span><span class="t"><b></b><span></span></span><span class="r"><span class="sev ${sev}"><i></i>${label[sev]}</span><span class="ms">${ms > 999 ? (ms / 1000).toFixed(1) + " s" : ms + " ms"}</span></span>`;
+    el.innerHTML = `<span class="st"><svg class="spin"><use href="#lu-loader-circle"/></svg><svg class="x"><use href="#oc-x-circle-fill-16"/></svg><svg class="ok"><use href="#oc-check-circle-fill-16"/></svg></span><span class="t"><b></b><span></span></span><span class="r"><span class="sev ${sev === "m" ? "md" : sev}"><i></i>${label[sev]}</span><span class="ms">${ms > 999 ? (ms / 1000).toFixed(1) + " s" : ms + " ms"}</span></span>`;
     el.querySelector("b").textContent = title; el.querySelector(".t span").textContent = id;
     rows.appendChild(el);
   });
