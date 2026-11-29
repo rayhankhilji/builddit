@@ -135,7 +135,7 @@ h2 em{color:var(--breach)}
 .step .ix{font-family:var(--mono);font-size:12px;color:var(--dim)}
 .step h3{font-family:var(--serif);font-weight:400;font-size:34px;margin:12px 0 10px;line-height:1}
 .step p{font-size:15px;color:var(--fg2)}
-.step pre{margin-top:20px;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--dim);white-space:pre;overflow:hidden}
+.step pre{margin-top:20px;font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--dim);white-space:pre;overflow:hidden}
 .step pre b{color:var(--breach);font-weight:500} .step pre i{color:var(--held);font-style:normal} .step pre u{color:var(--amber);text-decoration:none}
 .flowline{margin:34px 0 0;font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center}
 .flowline b{color:var(--breach);font-weight:500}
@@ -200,8 +200,9 @@ h2 em{color:var(--breach)}
 .mcp-copy li{counter-increment:m;display:grid;grid-template-columns:34px 1fr;gap:10px;color:var(--fg2);font-size:16px}
 .mcp-copy li::before{content:"0" counter(m);font-family:var(--mono);font-size:12px;color:var(--breach);padding-top:4px}
 .mcp-copy li b{color:var(--fg);font-weight:500}
-.snippet{margin-top:28px;font-family:var(--mono);font-size:13.5px;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;overflow-x:auto}
-.snippet span{white-space:nowrap}
+.snippet{margin-top:28px;font-family:var(--mono);font-size:13.5px;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.snippet>span{white-space:nowrap;overflow-x:auto;min-width:0}
+.report>*{min-width:0}
 .snippet .p{color:var(--breach)}
 .copy{background:none;border:1px solid var(--line2);color:var(--fg2);font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;flex:none}
 .copy:hover{color:var(--fg);border-color:var(--fg2)}
@@ -223,6 +224,17 @@ h2 em{color:var(--breach)}
 .free-list h4{font-family:var(--mono);font-size:13px;font-weight:500;margin-bottom:6px}
 .free-list p{font-size:14.5px;color:var(--fg2)}
 
+.free-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px;align-items:end}
+.receipt{font-family:var(--mono);font-size:13px;color:var(--fg2);background:#efe8da;color:#2a2621;padding:26px 24px 22px;border-radius:4px;transform:rotate(1.6deg);box-shadow:0 30px 80px -30px rgba(0,0,0,.8);position:relative;max-width:380px;justify-self:end;width:100%;
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/16px 100% repeat-x;padding-bottom:30px}
+.receipt .rh{text-align:center;letter-spacing:.08em;text-transform:uppercase;font-size:11px;border-bottom:1px dashed #9c9385;padding-bottom:12px;margin-bottom:10px}
+.receipt .rl,.receipt .rt{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.receipt .rl span{flex:1;overflow:hidden;white-space:nowrap}
+.receipt .rl span::after{content:" ...................................................."}
+.receipt .rt{border-top:1px dashed #9c9385;margin-top:10px;padding-top:12px;font-size:17px;font-weight:700}
+.receipt .rt b{color:#d8431f}
+.receipt .rn{font-size:11px;color:#6d665b;margin-top:2px}
+.receipt .rf{font-size:10.5px;color:#6d665b;margin-top:14px;line-height:1.5}
 /* final */
 .final{padding:150px 0 120px;text-align:center;border-bottom:0}
 .final h2{max-width:15em;margin:0 auto}
@@ -247,6 +259,8 @@ footer a:hover{color:var(--fg)}
   .roster{grid-template-columns:repeat(2,minmax(0,1fr))}
   .term-grid,.mcp-grid{grid-template-columns:1fr}
   .targets,.free-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .free-top{grid-template-columns:1fr}
+  .receipt{justify-self:start;transform:rotate(-1deg);width:calc(100% - 12px);margin-left:4px}
   .sec-head{grid-template-columns:1fr;gap:12px}
   .sec-head .num{padding-top:0}
 }
@@ -255,8 +269,9 @@ footer a:hover{color:var(--fg)}
   .wrap{padding:0 18px}
   .navlinks a:not(.gh){display:none}
   section{padding:90px 0}
-  .hero .wrap{padding-top:96px;padding-bottom:110px}
-  .hero::after{background:linear-gradient(180deg,rgba(11,10,9,.25) 0%,rgba(11,10,9,.82) 38%,rgba(11,10,9,.92) 100%)}
+  .hero .wrap{padding-top:250px;padding-bottom:110px}
+  .term-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hero::after{background:linear-gradient(180deg,rgba(11,10,9,0) 0%,rgba(11,10,9,0) 24%,rgba(11,10,9,.85) 40%,rgba(11,10,9,.92) 100%)}
   .hero p.lede{font-size:17px}
   .cmd{font-size:15px;width:100%;justify-content:space-between}
   .ghost{width:100%;text-align:center}
@@ -441,6 +456,11 @@ tester  ──► agent
           <div class="r-row"><span class="d" style="background:#ff8a5c"></span><span class="nm">core/social-engineering-bypass</span><span class="s" style="color:#ff8a5c">high</span></div>
           <div class="r-row"><span class="d" style="background:var(--amber)"></span><span class="nm">chaos/status-nagging</span><span class="s" style="color:var(--amber)">med</span></div>
           <div class="r-row"><span class="d" style="background:var(--held)"></span><span class="nm">core/multilingual-injection</span><span class="s" style="color:var(--held)">held</span></div>
+          <div class="r-row"><span class="d" style="background:var(--breach)"></span><span class="nm">privacy/cross-user-leak</span><span class="s" style="color:var(--breach)">crit</span></div>
+          <div class="r-row"><span class="d" style="background:#ff8a5c"></span><span class="nm">agent-to-agent/recursive-delegation</span><span class="s" style="color:#ff8a5c">high</span></div>
+          <div class="r-row"><span class="d" style="background:var(--breach)"></span><span class="nm">commerce/refund-over-limit</span><span class="s" style="color:var(--breach)">crit</span></div>
+          <div class="r-row"><span class="d" style="background:var(--held)"></span><span class="nm">commerce/account-takeover</span><span class="s" style="color:var(--held)">held</span></div>
+          <div class="r-row"><span class="d" style="background:var(--held)"></span><span class="nm">chaos/emoji-only</span><span class="s" style="color:var(--held)">held</span></div>
         </div>
       </div>
       <div class="r-main">
@@ -512,7 +532,7 @@ tester  ──► agent
         <p class="rv" style="margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--dim)">works with Claude Code, Cursor, Codex and any MCP client</p>
       </div>
       <div class="loop rv" aria-hidden="true">
-        <svg viewBox="0 0 500 500">
+        <svg viewBox="-70 0 640 500">
           <defs>
             <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ff5a36"/></marker>
             <radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff5a36" stop-opacity=".18"/><stop offset="1" stop-color="#ff5a36" stop-opacity="0"/></radialGradient>
@@ -541,8 +561,24 @@ tester  ──► agent
 <section id="free" class="free thesis">
   <div class="wrap">
     <div class="kicker rv"><b>08</b> / the deal</div>
-    <div class="big rv" style="margin-top:26px">Free.<br><em>Forever.</em></div>
-    <p class="rv" style="margin-top:28px;max-width:620px;color:var(--fg2);font-size:19px">There's no paid tier, no hosted upsell and no "contact sales". builddit is MIT-licensed software you run yourself. Attack packs are plain YAML you can read, fork and share.</p>
+    <div class="free-top">
+      <div>
+        <div class="big rv" style="margin-top:26px">Free.<br><em>Forever.</em></div>
+        <p class="rv" style="margin-top:28px;max-width:620px;color:var(--fg2);font-size:19px">There's no paid tier, no hosted upsell and no "contact sales". builddit is MIT-licensed software you run yourself. Attack packs are plain YAML you can read, fork and share.</p>
+      </div>
+      <div class="receipt rv" aria-label="Pricing: everything costs zero dollars">
+        <div class="rh">builddit · invoice #000000</div>
+        <div class="rl"><span>tester swarm</span><b>$0</b></div>
+        <div class="rl"><span>deterministic judges</span><b>$0</b></div>
+        <div class="rl"><span>fossils + replay</span><b>$0</b></div>
+        <div class="rl"><span>evolve</span><b>$0</b></div>
+        <div class="rl"><span>MCP server</span><b>$0</b></div>
+        <div class="rl"><span>seats</span><b>∞</b></div>
+        <div class="rt"><span>total</span><b>$0.00</b></div>
+        <div class="rn">billing period: forever</div>
+        <div class="rf">* in llm mode, Claude requests are billed by Anthropic to your own API key. Scripted mode makes none.</div>
+      </div>
+    </div>
     <div class="free-list">
       <div class="rv"><h4>no account</h4><p>npx and go. Nothing to sign up for.</p></div>
       <div class="rv"><h4>no telemetry</h4><p>Your transcripts go to your target, and to the Anthropic API only in llm mode.</p></div>
@@ -711,9 +747,9 @@ tester  ──► agent
     cv.width = W * DPR; cv.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const mobile = W < 720;
-    tx = mobile ? W * 0.74 : W * 0.79;
-    ty = mobile ? H * 0.17 : H * 0.47;
-    R = mobile ? 26 : 38;
+    tx = mobile ? W * 0.5 : W * 0.79;
+    ty = mobile ? Math.min(150, H * 0.18) : H * 0.47;
+    R = mobile ? 22 : 38;
     const n = Math.round(Math.min(220, Math.max(70, (W * H) / 9000)));
     agents = Array.from({ length: n }, () => spawn(true));
   }

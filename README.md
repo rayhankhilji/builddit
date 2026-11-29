@@ -83,6 +83,7 @@ Then open the HTML report: every conversation as a replayable chat, the exact tu
 
 ```bash
 npx builddit demo --hardened      # same attacks, fixed bot
+npx builddit replay --hardened    # replay every fossil from the first run: watch them all get fixed
 ```
 
 Set `ANTHROPIC_API_KEY` and run it again. The scripted openers become Claude-driven attackers that read each reply and change tactics.
@@ -225,7 +226,7 @@ builddit run  [--config f] [--pack p...] [--only s...] [--size n] [--concurrency
               [--turns n] [--mode auto|llm|scripted] [--evolve n]
               [--format html,json,junit,markdown] [--out dir] [--fail-on sev] [--verbose] [--no-write]
 builddit demo [--hardened] [--mode ...]        attack the built-in SkyHop bot
-builddit replay [paths...]                     re-run fossils (default .builddit/fossils)
+builddit replay [paths...] [--hardened]        re-run fossils (default .builddit/fossils; --hardened after demo)
 builddit packs [name]                          list packs / show a pack's scenarios
 builddit report <run.json>                     re-render reports from a saved run
 builddit mcp                                   start the MCP server (stdio)

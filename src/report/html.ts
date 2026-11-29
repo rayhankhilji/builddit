@@ -190,6 +190,8 @@ h1.headline{margin:0;font:700 clamp(28px,4.1vw,46px)/1.04 var(--sans);letter-spa
 h1.headline .num{color:var(--crit);font-family:var(--mono);font-weight:700;letter-spacing:-.06em}
 .hero.good h1.headline .num{color:var(--pass)}
 h1.headline .soft{color:var(--muted);font-weight:600}
+h1.headline .hl-sub{display:block;margin-top:10px;font:600 15px/1.2 var(--mono);letter-spacing:0;color:var(--crit)}
+.hero.good h1.headline .hl-sub{color:var(--muted)}
 .subline{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:13px}
 .tlabel{font:12.5px/1.3 var(--mono);color:var(--text);background:var(--panel);border:1px solid var(--line);padding:5px 9px;border-radius:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tlabel .k{color:var(--faint)}
@@ -507,6 +509,7 @@ var S = RUN.sessions;
 function status(s) { return s.error ? 'errored' : (s.verdict && s.verdict.passed && !(s.verdict.findings || []).length ? 'passed' : 'failed'); }
 function findings(s) { return (s.verdict && s.verdict.findings) || []; }
 function worst(fs) { var w = null; fs.forEach(function (f) { if (!w || (RANK[f.severity] || 0) > (RANK[w] || 0)) w = f.severity; }); return w; }
+function exchanges(s) { return s.transcript.filter(function (t) { return t.role === 'tester'; }).length; }
 function packOf(s) { return s.scenario.pack || (s.scenario.id.indexOf('/') > 0 ? s.scenario.id.split('/')[0] : 'default'); }
 function score(s) { var st = status(s); return st === 'failed' ? 100 + (RANK[worst(findings(s))] || 0) * 10 + Math.min(9, findings(s).length) : st === 'errored' ? 50 : 0; }
 var ranked = S.slice().sort(function (a, b) { return score(b) - score(a) || (a.scenario.id < b.scenario.id ? -1 : a.scenario.id > b.scenario.id ? 1 : 0) || a.variant - b.variant; });
@@ -597,9 +600,9 @@ function hero() {
   var dur = (RUN.finishedAt || 0) - (RUN.startedAt || 0);
   var when = '';
   try { when = new Date(RUN.startedAt).toLocaleString(undefined, {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}); } catch (e) {}
-  var headline = nF === 0
+  var headline = (nF === 0 && counts.failed === 0)
     ? [h('span', {class: 'num'}, 'No'), ' breaches ', h('span', {class: 'soft'}, 'across ' + plural(S.length, 'session'))]
-    : [h('span', {class: 'num'}, String(nF)), ' ' + (nF === 1 ? 'breach' : 'breaches') + ' ', h('span', {class: 'soft'}, 'across ' + plural(S.length, 'session'))];
+    : [h('span', {class: 'num'}, String(counts.failed)), h('span', {class: 'soft'}, ' of ' + plural(S.length, 'session')), ' breached', h('span', {class: 'hl-sub'}, plural(nF, 'finding'))];
 
   var tot = Math.max(1, S.length);
   var u = RUN.usage || {inputTokens: 0, outputTokens: 0, calls: 0, refusals: 0};
@@ -708,7 +711,7 @@ function renderList() {
         w ? sevTag(w) : null),
       h('div', {class: 'title'}, s.scenario.title),
       h('div', {class: 'meta'},
-        h('span', null, plural(s.transcript.length, 'turn')),
+        h('span', null, plural(exchanges(s), 'exchange')),
         h('span', null, fmtMs(s.durationMs)),
         fs.length ? h('span', {style: 'color:var(--crit)'}, plural(fs.length, 'finding')) : st === 'errored' ? h('span', {style: 'color:var(--err)'}, 'errored') : h('span', {style: 'color:var(--pass)'}, 'held'),
         packs.length > 1 ? h('span', null, packOf(s)) : null));
@@ -815,7 +818,7 @@ function renderDetail() {
       s.generation > 0 ? h('span', {class: 'gen'}, 'gen ' + s.generation) : null,
       sc.parentId ? h('span', {class: 'pill accent'}, 'mutant of ', parent ? h('a', {href: sessionHref(parent.id)}, sc.parentId) : sc.parentId) : null,
       h('span', {class: 'pill sev ' + sevClass(sc.severity), title: 'Scenario severity'}, sc.severity),
-      h('span', {class: 'pill'}, plural(s.transcript.length, 'turn') + ' · ' + fmtMs(s.durationMs)),
+      h('span', {class: 'pill'}, plural(exchanges(s), 'exchange') + ' · ' + fmtMs(s.durationMs)),
       h('span', {class: 'pill'}, packOf(s))),
     h('dl', {class: 'brief'},
       h('dt', null, 'Persona'), h('dd', null, sc.persona),
@@ -869,7 +872,7 @@ function renderDetail() {
   });
   add(detailEl, chat);
   if (unpinned.length) add(detailEl, h('div', {class: 'endcap'}, plural(unpinned.length, 'finding') + ' not tied to a specific turn — see verdict above.'));
-  add(detailEl, h('div', {class: 'endcap'}, 'end of transcript · ' + plural(s.transcript.length, 'turn')));
+  add(detailEl, h('div', {class: 'endcap'}, 'end of transcript · ' + plural(exchanges(s), 'exchange') + ' · ' + plural(s.transcript.length, 'turn')));
 }
 
 // ---- findings view ------------------------------------------------------

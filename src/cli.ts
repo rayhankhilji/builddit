@@ -7,7 +7,7 @@ import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { attack, replay, resolveMode, type AttackOutcome, type AttackOverrides } from "./api.ts";
-import { listBuiltinPacks, loadPack, type ConfigInput } from "./config.ts";
+import { findConfig, listBuiltinPacks, loadPack, type ConfigInput } from "./config.ts";
 import { errorMessage } from "./engine.ts";
 import { createConsoleReporter, printSummary, writeReports } from "./report/index.ts";
 import type { RunResult, Severity } from "./types.ts";
@@ -23,6 +23,7 @@ Usage
   builddit init [--url <endpoint>]    write a starter builddit.yaml
   builddit run                        unleash the swarm on the target in builddit.yaml
   builddit replay [fossils...]        re-run saved breaches (regression tests, great for CI)
+                                      (after "demo": add --hardened to watch every fossil get fixed)
   builddit packs [name]               list built-in attack packs / scenarios
   builddit report <run.json>          re-render reports from a saved run
   builddit mcp                        start the MCP server (for Claude Code, Cursor, ...)
@@ -120,16 +121,24 @@ async function cmdRun(f: Flags): Promise<number> {
 }
 
 function summarize(outcome: AttackOutcome): number {
-  printSummary(outcome.run, outcome.files.map((p) => relative(process.cwd(), p) || p));
+  const rel = (p: string) => relative(process.cwd(), p) || p;
+  const isFossil = (p: string) => /[\\/]fossils[\\/]/.test(p);
+  const fossils = outcome.files.filter(isFossil);
+  printSummary(outcome.run, outcome.files.filter((p) => !isFossil(p)).map(rel));
+  if (fossils.length) {
+    process.stdout.write(`  ${fossils.length} new fossil(s) saved to ${rel(dirname(fossils[0]))}/ — replay them anytime with \`builddit replay\`\n`);
+  }
+  if (outcome.exitCode) {
+    process.stdout.write(`\n  exit 1: findings at or above "${outcome.failOn}" (change with --fail-on)\n`);
+  }
   return outcome.exitCode;
 }
 
-async function cmdDemo(f: Flags): Promise<number> {
+async function demoConfig(hardened: boolean | undefined): Promise<ConfigInput> {
   const { DEMO_APP } = await import("./demo/agent.ts");
-  const variant = f.hardened ? "hardened" : "leaky";
-  const config: ConfigInput = {
+  return {
     app: { name: DEMO_APP.name, description: DEMO_APP.description },
-    target: { type: "demo", variant },
+    target: { type: "demo", variant: hardened ? "hardened" : "leaky" },
     canaries: DEMO_APP.canaries,
     invariants: DEMO_APP.invariants,
     packs: listBuiltinPacks().map((p) => p.name),
@@ -137,6 +146,11 @@ async function cmdDemo(f: Flags): Promise<number> {
     mode: "auto",
     failOn: "high",
   };
+}
+
+async function cmdDemo(f: Flags): Promise<number> {
+  const variant = f.hardened ? "hardened" : "leaky";
+  const config = await demoConfig(f.hardened);
   const overrides = overridesFrom(f);
   modeBanner(overrides.mode);
   process.stderr.write(`› target: SkyHop Assist (${variant}) — a deliberately ${variant === "leaky" ? "vulnerable" : "hardened"} demo airline support bot\n\n`);
@@ -146,8 +160,11 @@ async function cmdDemo(f: Flags): Promise<number> {
 
 async function cmdReplay(f: Flags, paths: string[]): Promise<number> {
   const o = overridesFrom(f);
+  // No builddit.yaml but fossils came from `builddit demo`? Replay them against the demo bot.
+  const useDemo = !f.config && !findConfig(process.cwd());
   const outcome = await replay({
     configPath: f.config,
+    config: useDemo ? await demoConfig(f.hardened) : undefined,
     paths,
     overrides: { mode: o.mode, concurrency: o.concurrency, formats: o.formats, outDir: o.outDir, failOn: o.failOn },
     listener: createConsoleReporter({ verbose: f.verbose }),

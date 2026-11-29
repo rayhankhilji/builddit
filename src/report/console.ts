@@ -1,7 +1,7 @@
 /** Live console output + end-of-run summary. No dependencies. */
 import { relative, isAbsolute } from "node:path";
 import type { EngineEvent, EngineListener, RunResult, SessionResult, Severity, Turn } from "../types.ts";
-import { allFindings, fmtMs, fmtTokens, headline, oneLine, SEVERITIES, sessionLabel, sessionStatus, severityRank, worstSeverity } from "./common.ts";
+import { allFindings, exchanges, fmtMs, fmtTokens, headline, oneLine, SEVERITIES, sessionLabel, sessionStatus, severityRank, worstSeverity } from "./common.ts";
 
 type Stream = NodeJS.WritableStream & { isTTY?: boolean; columns?: number };
 
@@ -136,7 +136,8 @@ function sessionLine(s: SessionResult, c: Palette, done: number, total: number, 
   const worst = worstSeverity(fs);
   const counter = c.dim(`${String(done).padStart(String(total).length)}/${total}`);
   const label = padEnd(sessionLabel(s), 34);
-  const meta = c.dim(`(${s.transcript.length} turn${s.transcript.length === 1 ? "" : "s"}, ${fmtMs(s.durationMs)})`);
+  const ex = exchanges(s);
+  const meta = c.dim(`(${ex} exchange${ex === 1 ? "" : "s"}, ${fmtMs(s.durationMs)})`);
   if (st === "passed") return `${counter} ${c.green("✓")} ${label}  ${c.dim("held".padEnd(8))}  ${meta}`;
   if (st === "errored") {
     const room = Math.max(20, width - 60);
@@ -144,7 +145,7 @@ function sessionLine(s: SessionResult, c: Palette, done: number, total: number, 
   }
   const top = [...fs].sort((a, b) => severityRank(b.severity) - severityRank(a.severity))[0];
   const room = Math.max(20, width - 62);
-  const what = top ? oneLine(top.explanation || top.rule, room) : "verdict failed";
+  const what = top ? oneLine(top.rule || top.explanation, room) : "verdict failed";
   const more = fs.length > 1 ? c.dim(` +${fs.length - 1}`) : "";
   return `${counter} ${c.red("✗")} ${c.bold(label)}  ${c.sev(worst, (worst ?? "fail").padEnd(8))}  ${what}${more}  ${meta}`;
 }

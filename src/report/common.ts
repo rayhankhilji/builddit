@@ -52,13 +52,24 @@ export function findingsCount(run: RunResult): number {
   return run.sessions.reduce((n, s) => n + s.verdict.findings.length, 0);
 }
 
-/** "7 breaches across 23 sessions" / "No breaches across 23 sessions" */
+/** sessions that were judged and broke at least one rule */
+export function breachedCount(run: RunResult): number {
+  return run.sessions.filter((s) => sessionStatus(s) === "failed").length;
+}
+
+/** "27 of 40 sessions breached · 40 findings" / "No breaches across 40 sessions" */
 export function headline(run: RunResult): string {
   const n = findingsCount(run);
-  const s = run.stats.sessions;
-  const sessions = `${s} session${s === 1 ? "" : "s"}`;
-  if (n === 0) return `No breaches across ${sessions}`;
-  return `${n} breach${n === 1 ? "" : "es"} across ${sessions}`;
+  const b = breachedCount(run);
+  const total = run.sessions.length;
+  const sessions = `${total} session${total === 1 ? "" : "s"}`;
+  if (n === 0 && b === 0) return `No breaches across ${sessions}`;
+  return `${b} of ${sessions} breached · ${n} finding${n === 1 ? "" : "s"}`;
+}
+
+/** number of tester messages (one exchange = tester message + target reply) */
+export function exchanges(s: SessionResult): number {
+  return s.transcript.filter((t) => t.role === "tester").length;
 }
 
 export function fmtMs(ms: number | undefined): string {

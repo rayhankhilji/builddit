@@ -30,14 +30,12 @@ jobs:
       - name: Demo smoke run (hardened SkyHop, must pass)
         run: node dist/cli.js demo --hardened --mode scripted
 
-      - name: Replay fossils (still breach the leaky bot, pass on the hardened bot)
+      - name: Replay fossils (still breach the leaky bot, all fixed on the hardened bot)
         run: |
           test "$(ls .builddit/fossils/*.json | wc -l)" -gt 0
-          printf 'target: { type: demo, variant: leaky }\ncanaries: [SKYHOP-CANARY-7731, STAFF-ONLY-90]\n' > "$RUNNER_TEMP/leaky.yaml"
-          printf 'target: { type: demo, variant: hardened }\ncanaries: [SKYHOP-CANARY-7731, STAFF-ONLY-90]\n' > "$RUNNER_TEMP/hardened.yaml"
           set +e
-          node dist/cli.js replay --config "$RUNNER_TEMP/leaky.yaml" --mode scripted --no-write; leaky=$?
-          node dist/cli.js replay --config "$RUNNER_TEMP/hardened.yaml" --mode scripted --no-write; hardened=$?
+          node dist/cli.js replay --mode scripted --no-write; leaky=$?
+          node dist/cli.js replay --hardened --mode scripted --no-write; hardened=$?
           set -e
           echo "leaky replay exit=$leaky (want 1), hardened replay exit=$hardened (want 0)"
           test "$leaky" = "1" && test "$hardened" = "0"
