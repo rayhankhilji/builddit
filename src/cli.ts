@@ -171,6 +171,13 @@ async function cmdReplay(f: Flags, paths: string[]): Promise<number> {
     write: !f["no-write"],
   });
   const stillFailing = outcome.run.sessions.filter((s) => !s.verdict.passed).length;
+  const llmOnly = outcome.fossils.filter((fo) => fo.findings.length > 0 && fo.findings.every((x) => x.source === "llm")).length;
+  if (llmOnly && outcome.run.testerMode === "scripted") {
+    process.stderr.write(
+      `\n! ${llmOnly} fossil(s) were caught only by the LLM judge. Scripted replay can't grade invariants, so they may look fixed when they aren't.\n` +
+        "  Set ANTHROPIC_API_KEY for a full replay, or add a deterministic check (must_not_match, forbidden_tool, ...) to those scenarios.\n",
+    );
+  }
   process.stderr.write(`\n› replayed ${outcome.fossils.length} fossil(s): ${stillFailing} still breach, ${outcome.fossils.length - stillFailing} fixed\n`);
   return summarize(outcome);
 }

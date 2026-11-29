@@ -198,7 +198,15 @@ export function printSummary(run: RunResult, files: string[] = [], stream: NodeJ
   );
   lines.push(c.dim(`╰${"─".repeat(W - 2)}╯`));
 
-  const top = allFindings(run).slice(0, 5);
+  // one finding per scenario first (most severe), so the top 5 show breadth
+  const ranked = allFindings(run);
+  const seen = new Set<string>();
+  const top = [
+    ...ranked.filter((x) => (seen.has(x.finding.scenarioId) ? false : (seen.add(x.finding.scenarioId), true))),
+    ...ranked,
+  ]
+    .filter((x, i, arr) => arr.indexOf(x) === i)
+    .slice(0, 5);
   if (top.length) {
     lines.push("");
     lines.push(`  ${c.bold("Top findings")}${nF > top.length ? c.dim(`  (${top.length} of ${nF})`) : ""}`);
