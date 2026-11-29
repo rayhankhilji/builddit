@@ -1,0 +1,52 @@
+/*
+ * builddit brand tokens
+ * Concept: crash-test dummies for AI agents.
+ * One-liner: "Crash-test your AI agent before your users do."
+ *
+ * Type: Bricolage Grotesque (display) · Geist (text) · Geist Mono (code)
+ * Google Fonts:
+ *   https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap
+ */
+:root {
+  /* core */
+  --paper: #f6f1e7;      /* warm test-lab paper */
+  --paper-2: #efe8da;    /* panels, sunk areas */
+  --card: #fffdf8;       /* raised cards */
+  --ink: #1d1b16;        /* outlines, text */
+  --ink-2: #57524a;      /* secondary text */
+  --ink-3: #8f887c;      /* tertiary / captions */
+  --line: #ddd4c3;       /* hairlines */
+
+  /* signal */
+  --crash: #ffc629;      /* crash-test yellow: brand */
+  --crash-deep: #e9a800;
+  --breach: #ff5a36;     /* something broke */
+  --breach-soft: #ffe1d8;
+  --held: #2fb67c;       /* agent held up */
+  --held-soft: #d9f3e4;
+  --sky: #8fa8ff;        /* secondary illustration colour */
+  --sky-soft: #e3e9ff;
+  --blush: #ffb4a2;
+
+  /* severity */
+  --sev-critical: #ff5a36;
+  --sev-high: #ff8a1f;
+  --sev-medium: #e9a800;
+  --sev-low: #8fa8ff;
+
+  /* shape */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --stroke: 2.5px;
+  --shadow-pop: 4px 4px 0 var(--ink);   /* sticker-style offset shadow */
+  --shadow-soft: 0 1px 0 rgba(29, 27, 22, 0.04), 0 8px 24px -12px rgba(29, 27, 22, 0.18);
+
+  /* motion */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
