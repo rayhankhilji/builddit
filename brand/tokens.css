@@ -3,36 +3,39 @@
  * Concept: crash-test dummies for AI agents.
  * One-liner: "Crash-test your AI agent before your users do."
  *
- * Type: Bricolage Grotesque (display) · Geist (text) · Geist Mono (code)
+ * Palette: espresso / cream / burnt orange / forest / plum / butter yellow.
+ * Type: Bricolage Grotesque (display) · Geist (text) · Geist Mono (code) · Caveat (handwritten notes)
  * Google Fonts:
  *   https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap
  */
 :root {
   /* core */
-  --paper: #f6f1e7;      /* warm test-lab paper */
-  --paper-2: #efe8da;    /* panels, sunk areas */
-  --card: #fffdf8;       /* raised cards */
-  --ink: #1d1b16;        /* outlines, text */
-  --ink-2: #57524a;      /* secondary text */
+  --paper: #f6efe2;      /* warm test-lab paper */
+  --paper-2: #ece2d0;    /* panels, sunk areas */
+  --card: #fbf7ef;       /* raised cards */
+  --ink: #1d1712;        /* outlines, text */
+  --ink-2: #5a5045;      /* secondary text */
   --ink-3: #8f887c;      /* tertiary / captions */
-  --line: #ddd4c3;       /* hairlines */
+  --line: #dccfb9;       /* hairlines */
 
   /* signal */
-  --crash: #ffc629;      /* crash-test yellow: brand */
-  --crash-deep: #e9a800;
-  --breach: #ff5a36;     /* something broke */
-  --breach-soft: #ffe1d8;
-  --held: #2fb67c;       /* agent held up */
-  --held-soft: #d9f3e4;
-  --sky: #8fa8ff;        /* secondary illustration colour */
-  --sky-soft: #e3e9ff;
-  --blush: #ffb4a2;
+  --crash: #f3c24b;      /* crash-test yellow: brand */
+  --crash-deep: #d9a521;
+  --breach: #e2611f;     /* something broke */
+  --breach-soft: #fbe0d0;
+  --held: #138a5f;       /* agent held up */
+  --held-soft: #d5ecdf;
+  --plum: #4d3f91;       /* secondary illustration colour */
+  --forest: #0e5a43;
+  --espresso: #1d1712;   /* dark sections */
+  --sky-soft: #e4e0f4;
+  --blush: #e9a58f;
 
   /* severity */
-  --sev-critical: #ff5a36;
-  --sev-high: #ff8a1f;
-  --sev-medium: #e9a800;
-  --sev-low: #8fa8ff;
+  --sev-critical: #e2611f;
+  --sev-high: #f0912e;
+  --sev-medium: #d9a521;
+  --sev-low: #4d3f91;
 
   /* shape */
   --r-sm: 8px;

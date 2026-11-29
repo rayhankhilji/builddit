@@ -93,14 +93,14 @@ ${TEMPLATES}
 `;
 }
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc629"/><path d="M20 20 L20 3 A17 17 0 0 0 3 20 Z" fill="#1d1b16"/><path d="M20 20 L20 37 A17 17 0 0 0 37 20 Z" fill="#1d1b16"/><circle cx="20" cy="20" r="17" fill="none" stroke="#1d1b16" stroke-width="3"/></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f3c24b"/><path d="M20 20 L20 3 A17 17 0 0 0 3 20 Z" fill="#1d1712"/><path d="M20 20 L20 37 A17 17 0 0 0 37 20 Z" fill="#1d1712"/><circle cx="20" cy="20" r="17" fill="none" stroke="#1d1712" stroke-width="3"/></svg>`;
 
 // ---------------------------------------------------------------------------
 // Static artwork (never contains run data). Cloned by the client.
 // ---------------------------------------------------------------------------
 
-const INK = "#1d1b16";
-const YEL = "#ffc629";
+const INK = "#1d1712";
+const YEL = "#f3c24b";
 
 /** One limb: thick ink stroke with a thinner yellow stroke on top (see brand/dummy.svg). */
 function limb(points: string, outer: number, inner: number, extra = ""): string {
@@ -112,7 +112,7 @@ const ARM_L = limb("41,72 27,93 31,115", 14, 8, `<circle cx="27" cy="93" r="2.2"
 const ARM_R = limb("79,72 93,93 89,115", 14, 8, `<circle cx="93" cy="93" r="2.2" fill="${INK}" stroke="none"/>`);
 const TORSO = `<rect x="54" y="55" width="12" height="11" fill="${YEL}" stroke="${INK}" stroke-width="3"/><rect x="36" y="62" width="48" height="52" rx="15" fill="${YEL}" stroke="${INK}" stroke-width="3"/><path d="M39 101 H81" stroke="${INK}" stroke-width="2.5"/>`;
 function marker(x: number, y: number, r: number, sw: number): string {
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fffdf8"/><path d="M0 0 L0 -${r} A${r} ${r} 0 0 0 -${r} 0 Z M0 0 L0 ${r} A${r} ${r} 0 0 0 ${r} 0 Z" fill="${INK}"/><circle r="${r}" fill="none" stroke="${INK}" stroke-width="${sw}"/></g>`;
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fbf7ef"/><path d="M0 0 L0 -${r} A${r} ${r} 0 0 0 -${r} 0 Z M0 0 L0 ${r} A${r} ${r} 0 0 0 ${r} 0 Z" fill="${INK}"/><circle r="${r}" fill="none" stroke="${INK}" stroke-width="${sw}"/></g>`;
 }
 const HEAD_SHAPE = `<ellipse cx="60" cy="33" rx="24" ry="26" fill="${YEL}" stroke="${INK}" stroke-width="3"/>${marker(74, 22, 7, 2.2)}`;
 const STAR = "M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z";
@@ -137,7 +137,7 @@ ${marker(60, 83, 7.5, 2.2)}
 ${HEAD_SHAPE}
 <path d="M46.5 33.5 l7 7 M53.5 33.5 l-7 7 M59.5 33.5 l7 7 M66.5 33.5 l-7 7" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M50.5 48.5 q2.6 -3.2 5.2 0 t5.2 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-<g transform="translate(47 14) rotate(-34)"><rect x="-12" y="-5" width="24" height="10" rx="5" fill="#ffd9cc" stroke="${INK}" stroke-width="2"/><rect x="-4" y="-5" width="8" height="10" fill="#ffb4a2" stroke="${INK}" stroke-width="2"/></g>
+<g transform="translate(47 14) rotate(-34)"><rect x="-12" y="-5" width="24" height="10" rx="5" fill="#ffd9cc" stroke="${INK}" stroke-width="2"/><rect x="-4" y="-5" width="8" height="10" fill="#e9a58f" stroke="${INK}" stroke-width="2"/></g>
 </g>
 </g>
 <g class="stars">
@@ -148,9 +148,9 @@ ${HEAD_SHAPE}
 </svg>`;
 
 const CONFETTI: [number, number, string, number][] = [
-  [-22, 4, "#ff5a36", 20], [6, -22, "#8fa8ff", -30], [118, -8, "#2fb67c", 40], [140, 30, "#ff5a36", -15],
-  [-30, 48, "#2fb67c", 60], [98, -28, "#ffc629", 15], [30, -34, "#ff8a1f", -50], [150, 74, "#8fa8ff", 30],
-  [-38, 92, "#ffc629", -20], [72, -36, "#ff5a36", 70],
+  [-22, 4, "#e2611f", 20], [6, -22, "#4d3f91", -30], [118, -8, "#138a5f", 40], [140, 30, "#e2611f", -15],
+  [-30, 48, "#138a5f", 60], [98, -28, "#f3c24b", 15], [30, -34, "#f0912e", -50], [150, 74, "#4d3f91", 30],
+  [-38, 92, "#f3c24b", -20], [72, -36, "#e2611f", 70],
 ];
 const PROUD_SVG = `<svg class="art proud" xmlns="http://www.w3.org/2000/svg" viewBox="-46 -44 214 230" aria-hidden="true" focusable="false">
 <ellipse class="art-ground" cx="60" cy="170" rx="58" ry="7"/>
@@ -163,7 +163,7 @@ ${marker(60, 83, 7.5, 2.2)}
 ${HEAD_SHAPE}
 <path d="M46.5 38 q3.5 -5 7 0 M59.5 38 q3.5 -5 7 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M49.5 44.5 Q56.5 53.5 63.5 44.5 Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="44.5" cy="44" r="3.2" fill="#ffb4a2"/><circle cx="68.5" cy="44" r="3.2" fill="#ffb4a2"/>
+<circle cx="44.5" cy="44" r="3.2" fill="#e9a58f"/><circle cx="68.5" cy="44" r="3.2" fill="#e9a58f"/>
 </g>
 </g>
 </svg>`;
@@ -184,18 +184,18 @@ const TEMPLATES = [
 // ---------------------------------------------------------------------------
 
 const LIGHT_VARS = `
-  --paper:#f6f1e7; --paper-2:#efe8da; --card:#fffdf8; --ink:#1d1b16; --ink-2:#57524a; --ink-3:#857e72; --line:#ddd4c3;
-  --breach-soft:#ffe1d8; --held-soft:#d9f3e4; --sky-soft:#e3e9ff;
-  --breach-ink:#c23a1a; --held-ink:#17804f;
-  --attacker-bg:#fff1c2; --attacker-line:#efd789;
+  --paper:#f6efe2; --paper-2:#ece2d0; --card:#fbf7ef; --ink:#1d1712; --ink-2:#5a5045; --ink-3:#857e72; --line:#dccfb9;
+  --breach-soft:#fbe0d0; --held-soft:#d5ecdf; --sky-soft:#e4e0f4;
+  --breach-ink:#b3420e; --held-ink:#0e5a43;
+  --attacker-bg:#fbedc6; --attacker-line:#efd789;
   --mark-bg:rgba(255,90,54,.2);
-  --pop-ink:#1d1b16;
+  --pop-ink:#1d1712;
   --hover:rgba(29,27,22,.035);
   --shadow-soft:0 1px 0 rgba(29,27,22,.04), 0 8px 24px -12px rgba(29,27,22,.18);
   --ground:rgba(29,27,22,.12);
   color-scheme:light;`;
 const DARK_VARS = `
-  --paper:#16140f; --paper-2:#1c1a14; --card:#24211a; --ink:#f3eee3; --ink-2:#c4bcad; --ink-3:#8f887a; --line:#37322a;
+  --paper:#1d1712; --paper-2:#241d16; --card:#2a2119; --ink:#f3ead9; --ink-2:#c4bcad; --ink-3:#8f887a; --line:#43372b;
   --breach-soft:#3b1e15; --held-soft:#16301f; --sky-soft:#1f2440;
   --breach-ink:#ff8a6c; --held-ink:#5fd49f;
   --attacker-bg:#2d2614; --attacker-line:#4a3e1e;
@@ -209,8 +209,8 @@ const DARK_VARS = `
 const CSS = String.raw`
 :root{
   /* brand tokens (brand/tokens.css) */
-  --crash:#ffc629; --crash-deep:#e9a800; --breach:#ff5a36; --held:#2fb67c; --sky:#8fa8ff; --blush:#ffb4a2;
-  --sev-critical:#ff5a36; --sev-high:#ff8a1f; --sev-medium:#e9a800; --sev-low:#8fa8ff;
+  --crash:#f3c24b; --crash-deep:#d9a521; --breach:#e2611f; --held:#138a5f; --sky:#4d3f91; --blush:#e9a58f;
+  --sev-critical:#e2611f; --sev-high:#f0912e; --sev-medium:#d9a521; --sev-low:#4d3f91;
   --r-sm:8px; --r-md:14px; --r-lg:22px; --stroke:2.5px;
   --shadow-pop:4px 4px 0 var(--pop-ink);
   --spring:cubic-bezier(0.34,1.56,0.64,1); --ease-out:cubic-bezier(0.22,1,0.36,1);
@@ -235,7 +235,7 @@ h1,h2,h3,p{margin:0}
 .dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink-3))}
 .sev-critical{--c:var(--sev-critical)} .sev-high{--c:var(--sev-high)} .sev-medium{--c:var(--sev-medium)} .sev-low{--c:var(--sev-low)}
 .marker{display:block}
-.marker .mk-y{fill:var(--crash)} .marker .mk-i{fill:#1d1b16} .marker .mk-o{stroke:#1d1b16}
+.marker .mk-y{fill:var(--crash)} .marker .mk-i{fill:#1d1712} .marker .mk-o{stroke:#1d1712}
 :root[data-theme="dark"] .marker .mk-o{stroke:var(--crash)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .marker .mk-o{stroke:var(--crash)} }
 
@@ -281,7 +281,7 @@ h1,h2,h3,p{margin:0}
 @keyframes wobble{0%{transform:translateX(70px) rotate(14deg);opacity:0}22%{transform:translateX(0) rotate(-26deg);opacity:1}46%{transform:rotate(-3deg)}66%{transform:rotate(-15deg)}84%{transform:rotate(-11deg)}100%{transform:rotate(-13deg)}}
 .wreck .art-skid path{stroke-dasharray:30;animation:skid .6s var(--ease-out) .25s both}
 @keyframes skid{from{stroke-dashoffset:30}}
-.star{fill:var(--crash);stroke:#1d1b16;stroke-width:2;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:pop .6s var(--spring) both,twinkle 2.6s ease-in-out 1.4s infinite}
+.star{fill:var(--crash);stroke:#1d1712;stroke-width:2;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:pop .6s var(--spring) both,twinkle 2.6s ease-in-out 1.4s infinite}
 .st1{animation-delay:.5s,1.4s} .st2{fill:var(--breach);animation-delay:.62s,1.9s} .st3{animation-delay:.74s,2.3s}
 @keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.72) rotate(20deg)}}
 .proud .fig{transform-box:view-box;transform-origin:60px 166px;animation:hop 1.1s var(--spring) .1s both}
@@ -355,11 +355,11 @@ h1,h2,h3,p{margin:0}
 .foot{padding:28px 0 8px}
 .replay{background:var(--card);border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:22px 24px 20px}
 .replay-lead{font:700 22px/1.2 var(--font-display);letter-spacing:-.02em}
-.cmd{display:flex;align-items:center;gap:10px;margin-top:14px;background:#1d1b16;color:#f6f1e7;border-radius:12px;padding:6px 6px 6px 16px;min-width:0}
+.cmd{display:flex;align-items:center;gap:10px;margin-top:14px;background:#1d1712;color:#f6efe2;border-radius:12px;padding:6px 6px 6px 16px;min-width:0}
 .cmd code{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmd code::before{content:"$ ";color:var(--crash)}
 .copy{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap;transition:transform .15s var(--spring),background .15s}
-.cmd .copy{background:var(--crash);color:#1d1b16}
+.cmd .copy{background:var(--crash);color:#1d1712}
 .cmd .copy:active,.btn:active{transform:scale(.96)}
 .replay-note{margin-top:12px;font-size:14px;color:var(--ink-2)}
 .colophon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:28px;font-size:13.5px;color:var(--ink-3)}
@@ -435,8 +435,10 @@ kbd{font:500 12px/1 var(--font-mono);display:inline-block;min-width:20px;text-al
 .tool-panel{width:100%;margin-top:2px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;gap:10px}
 .tool-panel .k{font-size:12.5px;font-weight:500;color:var(--ink-3);margin-bottom:3px}
 pre.json{margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2);max-height:320px;overflow:auto}
-.jk{color:var(--ink)} .js{color:var(--held-ink)} .jn{color:var(--breach-ink)} .jb{color:#5a72d6}
+.jk{color:var(--ink)} .js{color:var(--held-ink)} .jn{color:var(--breach-ink)} .jb{color:#4d3f91}
 :root[data-theme="dark"] .jb{color:var(--sky)}
+:root[data-theme="dark"] .hl{color:var(--crash);background:none;text-decoration:underline;text-decoration-color:var(--breach);text-decoration-thickness:.09em;text-underline-offset:.12em}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .hl{color:var(--crash);background:none;text-decoration:underline;text-decoration-color:var(--breach);text-decoration-thickness:.09em;text-underline-offset:.12em} }
 .callouts{display:flex;flex-direction:column;gap:10px;margin-top:14px;max-width:100%;align-self:stretch}
 .callout{position:relative;background:var(--breach-soft);border:2px solid var(--ink);border-radius:14px;padding:11px 15px 12px;box-shadow:3px 3px 0 var(--pop-ink);transform-origin:24px 0;animation:pop .55s var(--spring) both;animation-delay:calc(.18s + var(--i,0) * 70ms)}
 .msg .callout::before{content:"";position:absolute;top:-8px;left:22px;width:12px;height:12px;background:var(--breach-soft);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg);border-top-left-radius:3px}
