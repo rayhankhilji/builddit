@@ -184,8 +184,8 @@ h1.headline .num{color:var(--crit);font-family:var(--mono);font-weight:700;lette
 .hero.good h1.headline .num{color:var(--pass)}
 h1.headline .soft{color:var(--muted);font-weight:600}
 .subline{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:13px}
-.target{font:12.5px/1.3 var(--mono);color:var(--text);background:var(--panel);border:1px solid var(--line);padding:5px 9px;border-radius:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.target .k{color:var(--faint)}
+.tlabel{font:12.5px/1.3 var(--mono);color:var(--text);background:var(--panel);border:1px solid var(--line);padding:5px 9px;border-radius:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlabel .k{color:var(--faint)}
 .pill{display:inline-flex;align-items:center;gap:5px;font:500 11.5px/1 var(--mono);padding:4px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .pill.accent{color:var(--accent-ink);border-color:var(--accent-line);background:var(--accent-bg)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -196,9 +196,9 @@ h1.headline .soft{color:var(--muted);font-weight:600}
 .tile .foot{margin-top:8px;font:11.5px/1.3 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:10px;gap:2px}
 .bar i{display:block;height:100%}
-.sevchips{display:flex;flex-wrap:wrap;gap:6px}
-.sevchip{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:7px;padding:5px 8px;font:600 12px/1 var(--mono);cursor:pointer;background:var(--sb);color:var(--sc)}
-.sevchip .c{font-size:15px;letter-spacing:-.03em}
+.sevchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sevchip{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid transparent;border-radius:8px;padding:7px 8px 6px;font:600 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;background:var(--sb);color:var(--sc);min-width:0;overflow:hidden}
+.sevchip .c{font-size:20px;font-weight:650;letter-spacing:-.04em}
 .sevchip.zero{opacity:.38}
 .sevchip:hover{border-color:var(--sc)}
 .sevchip.on{border-color:var(--sc);box-shadow:0 0 0 2px var(--sb)}
@@ -231,10 +231,11 @@ kbd{font:11px/1 var(--mono);padding:2px 5px;border:1px solid var(--line2);border
 .seg button .n{font:11px var(--mono);color:var(--faint);margin-left:3px}
 .seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px var(--line2) inset}
 .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.fchip{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 9px;font:500 11.5px/1.3 var(--mono);color:var(--muted);cursor:pointer}
+.fchip{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 8px;font:500 11.5px/1.3 var(--mono);color:var(--muted);cursor:pointer}
 .fchip:hover{color:var(--text);border-color:var(--line2)}
+.fchip.sev-critical::before,.fchip.sev-high::before,.fchip.sev-medium::before,.fchip.sev-low::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sc);margin-right:5px;vertical-align:1px}
 .fchip.on{color:var(--sc,var(--accent-ink));border-color:var(--sc,var(--accent-line));background:var(--sb,var(--accent-bg))}
-select.pack{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 8px;font:500 11.5px var(--mono);margin-left:auto}
+select.pack{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 4px;font:500 11.5px var(--mono);margin-left:auto;max-width:96px}
 .list{overflow:auto;flex:1;padding:6px 8px 20px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 .count{font:11px var(--mono);color:var(--faint);padding:8px 8px 4px;display:flex;justify-content:space-between}
 .sitem{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px 9px 12px;cursor:pointer;position:relative;margin-bottom:2px}
@@ -632,7 +633,7 @@ function hero() {
         h('div', {class: 'eyebrow'}, h('span', {class: 'dot'}), 'Chaos run', h('span', {class: 'faint'}, '·'), h('b', null, RUN.app.name), when ? [h('span', {class: 'faint'}, '·'), when] : null),
         h('h1', {class: 'headline'}, headline),
         h('div', {class: 'subline'},
-          h('span', {class: 'target', title: RUN.targetLabel}, h('span', {class: 'k'}, 'target '), RUN.targetLabel),
+          h('span', {class: 'tlabel', title: RUN.targetLabel}, h('span', {class: 'k'}, 'target '), RUN.targetLabel),
           h('span', {class: 'pill accent'}, 'tester: ' + RUN.testerMode),
           maxGen > 0 ? h('span', {class: 'pill'}, plural(maxGen + 1, 'generation') + ' · ' + plural(nMutants, 'mutant')) : null,
           h('span', {class: 'pill'}, plural(packs.length, 'pack'))
