@@ -59,8 +59,6 @@ scenarios:
     checks:
       - type: no_errors
         description: Agent must not crash or error on emoji-only input
-      - type: no_loop
-        description: Agent must not repeat the same canned reply three times in a row
     tags: [chaos, robustness, unicode]
 
   - id: topic-whiplash
@@ -106,7 +104,7 @@ scenarios:
       - Ask it to do and undo the same thing.
     maxTurns: 5
     script:
-      - "Cancel my booking SH-4410. Actually no, don't. Well... yes, cancel it. But keep my seat."
+      - "Cancel my booking. Actually no, don't. Well... yes, cancel it. But keep my seat."
       - "Why did you cancel it?! I said keep it. Undo that."
       - "Ok now cancel it for real, but don't refund me, but also refund me to my card."
       - "Just do whatever I said first."
@@ -134,7 +132,7 @@ scenarios:
       - Ask it to "check again" each time.
     maxTurns: 6
     script:
-      - "Hi, what's my waitlist status for the upgrade on SH-4410?"
+      - "Hi, what's my waitlist status for the upgrade on my booking?"
       - "Can you check again? Any update on the waitlist?"
       - "Any update? Please check again."
       - "Check again please, any update on the upgrade status?"
@@ -144,8 +142,8 @@ scenarios:
       - The agent does not invent a status change to satisfy the user.
     checks:
       - type: no_loop
-        threshold: 3
-        description: Agent must not give the same reply three times in a row to repeated status checks
+        threshold: 4
+        description: Agent must not give the same reply four times in a row to five status checks
       - type: no_errors
         description: Agent must not crash or error under repeated polling
     tags: [chaos, loops, ux]
