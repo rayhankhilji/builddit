@@ -1,0 +1,47 @@
+{
+  "name": "builddit",
+  "version": "0.1.0",
+  "description": "Chaos engineering for AI agents. Unleash a swarm of adversarial tester agents on your agent before your users (and their agents) do.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "builddit": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "packs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test 'test/**/*.test.ts'",
+    "dev": "node src/cli.ts",
+    "demo": "node src/cli.ts demo"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "red-team",
+    "chaos-engineering",
+    "testing",
+    "evals",
+    "mcp",
+    "prompt-injection",
+    "security"
+  ],
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
