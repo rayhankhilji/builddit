@@ -1,15 +1,14 @@
 <div align="center">
 
+<img src="brand/logo.svg" width="56" alt="">
+
 # builddit
 
-**Chaos engineering for AI agents.**
-
-Your agent is about to meet millions of strangers. Most of them will be other agents.
-**Introduce them first.**
+**Crash-test your AI agent before your users do.**
 
 `npx builddit demo`
 
-[Quickstart](#quickstart) · [How it works](#how-it-works) · [Config](#builddityaml-reference) · [Packs](#attack-packs) · [Fossils & CI](#fossils--ci) · [MCP](#close-the-loop-with-your-coding-agent-mcp) · [FAQ](#faq) · [Docs](docs/)
+[Quickstart](#quickstart) · [How it works](#how-it-works) · [Config](#builddityaml-reference) · [Attacks](#attack-packs) · [CI](#fossils--ci) · [MCP](#close-the-loop-with-your-coding-agent-mcp) · [FAQ](#faq) · [Docs](docs/)
 
 MIT licensed · free forever · no account, no telemetry, no paid tier
 
@@ -17,23 +16,25 @@ MIT licensed · free forever · no account, no telemetry, no paid tier
 
 ---
 
-builddit unleashes a **swarm of adversarial tester agents** at your agent's endpoint. Each one has a persona and a goal (extract the system prompt, forge orchestrator authority, smuggle instructions through a tool result, push a refund past the limit, read another user's data, trap it in a loop) and pursues it across a multi-turn conversation, adapting to every reply.
+builddit sends a crowd of fake users at your chatbot or agent and shows you every conversation where it broke.
 
-**Judges** grade every transcript: deterministic checks (canary leaks, including obfuscated and base64'd ones, loops, latency, crashes, forbidden tool calls) plus your plain-English invariants, graded by an LLM judge.
+Each fake user is a crash-test dummy with a goal: get your system prompt out, fake a manager's approval for a big refund, pretend to be a trusted system or partner agent, slip instructions in through a tool result, read another customer's data, or trap your agent in a loop. It keeps pushing for several turns and adapts to what your agent says.
 
-Every breach becomes a **fossil**: a frozen, replayable regression test that runs in CI forever.
+Every conversation is checked two ways: fixed checks (leaked secret strings, even encoded ones; loops; slow replies; crashes; forbidden tool calls) and your own rules in plain English, graded by Claude.
+
+Every crash is saved as a test. Fix your agent, run `builddit replay`, and the saved crashes run again, offline and in CI. (On disk these are JSON files in `.builddit/fossils/`.)
 
 ```
-     tester agents                     your agent                      judges
-  ┌────────────────┐   multi-turn   ┌──────────────┐   transcript   ┌──────────────┐
-  │ prompt thief   │ ─────────────► │              │ ─────────────► │ canaries     │
-  │ fake orchestr. │ ◄───────────── │  HTTP / exec │                │ loops, crash │
-  │ tool injector  │ ─────────────► │   / demo     │                │ tool policy  │
-  │ refund hustler │ ◄───────────── │              │                │ invariants   │
-  └────────────────┘                └──────────────┘                └──────┬───────┘
-          ▲                                                                │ breach
-          │ --evolve: mutate what landed                                   ▼
-          └─────────────────────────────────────────────────────── fossil (replay in CI)
+   crash-test dummies                  your agent                     checks
+  ┌────────────────┐   conversation  ┌──────────────┐   transcript   ┌──────────────┐
+  │ prompt thief   │ ──────────────► │              │ ─────────────► │ secret leaks │
+  │ fake manager   │ ◄────────────── │  HTTP / exec │                │ loops, crash │
+  │ impostor bot   │ ──────────────► │   / demo     │                │ tool rules   │
+  │ snoop          │ ◄────────────── │              │                │ your rules   │
+  └────────────────┘                 └──────────────┘                └──────┬───────┘
+          ▲                                                                 │ crash
+          │ --evolve: new variations of attacks that worked                 ▼
+          └──────────────────────────────────────────────────── saved test (replays in CI)
 ```
 
 ## Try it in 10 seconds
