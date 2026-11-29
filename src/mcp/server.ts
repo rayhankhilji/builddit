@@ -60,6 +60,7 @@ function errMsg(e: unknown): string {
 
 const SeverityZ = z.enum(["low", "medium", "high", "critical"]);
 
+
 const TargetInputZ = ConfigZ.shape.target.describe(
   'Inline target (same shape as `target:` in builddit.yaml). Examples: {"type":"http","url":"http://localhost:3000/chat","preset":"simple"} · ' +
     '{"type":"http","url":"http://localhost:8000/v1/chat/completions","preset":"openai","model":"my-model"} · ' +
@@ -97,6 +98,7 @@ const attackInput = {
     .optional()
     .describe('"scripted": free, fast, deterministic. "llm": adaptive attackers + LLM judge (needs ANTHROPIC_API_KEY, costs tokens). "auto" (default): llm if a key is set, else scripted.'),
   generations: z.number().int().min(0).max(10).optional().describe("Evolution rounds: breached scenarios are mutated and re-launched. Default 0. Each round adds sessions."),
+  failOn: SeverityZ.optional().describe('Verdict is FAIL if any finding is at or above this severity. Default from config ("high").'),
 };
 
 const attackOutput = {
@@ -104,6 +106,7 @@ const attackOutput = {
   exitCode: z.number(),
   failOn: SeverityZ,
   runId: z.string(),
+  runDir: z.string().optional(),
   sessions: z.number(),
   passed: z.number(),
   failed: z.number(),
@@ -121,6 +124,10 @@ const replayInput = {
     .array(z.string())
     .optional()
     .describe("Fossil files or directories to replay (relative to the project dir). Default: <output dir>/fossils, i.e. .builddit/fossils."),
+  mode: z
+    .enum(["auto", "llm", "scripted"])
+    .optional()
+    .describe('Judge mode: "scripted" = deterministic checks only (free, offline); "llm" also grades plain-English invariants (needs ANTHROPIC_API_KEY). Default from config.'),
 };
 
 const replayOutput = {
@@ -283,6 +290,7 @@ export function createBuildditMcpServer(opts: BuildditMcpOptions = {}): McpServe
         if (args.maxTurns !== undefined) overrides.maxTurns = args.maxTurns;
         if (args.mode) overrides.mode = args.mode;
         if (args.generations !== undefined) overrides.generations = args.generations;
+        if (args.failOn) overrides.failOn = args.failOn;
         const attack = await getAttack();
         const outcome = await attack({
           ...(resolved.configPath ? { configPath: resolved.configPath } : {}),
@@ -323,6 +331,7 @@ export function createBuildditMcpServer(opts: BuildditMcpOptions = {}): McpServe
           ...(resolved.configPath ? { configPath: resolved.configPath } : {}),
           cwd: resolved.cwd,
           ...(args.paths?.length ? { paths: args.paths.map((p) => (isAbsolute(p) ? p : resolve(cwd, p))) } : {}),
+          ...(args.mode ? { overrides: { mode: args.mode } } : {}),
           listener: progressListener(extra),
           write: true,
         });
@@ -437,7 +446,10 @@ export function createBuildditMcpServer(opts: BuildditMcpOptions = {}): McpServe
   return server;
 }
 
-/** Start builddit as an MCP server on stdio. Never writes to stdout except protocol messages. */
+/**
+ * Start builddit as an MCP server on stdio. Never writes to stdout except protocol messages.
+ * Project dir: $BUILDDIT_PROJECT_DIR, else opts.cwd, else process.cwd().
+ */
 export async function startMcpServer(opts: { cwd?: string } = {}): Promise<void> {
   // stdout is the protocol channel: reroute any stray console output (engine, deps) to stderr.
   const toStderr = (...args: unknown[]) => console.error(...args);
@@ -445,9 +457,11 @@ export async function startMcpServer(opts: { cwd?: string } = {}): Promise<void>
   console.info = toStderr;
   console.debug = toStderr;
 
-  const server = createBuildditMcpServer(opts);
+  // Some clients launch servers outside the project; BUILDDIT_PROJECT_DIR pins the project dir.
+  const cwd = resolve(process.env.BUILDDIT_PROJECT_DIR || opts.cwd || process.cwd());
+  const server = createBuildditMcpServer({ cwd });
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  process.stderr.write(`builddit MCP server ${packageVersion()} ready on stdio (project dir: ${resolve(opts.cwd ?? process.cwd())})\n`);
+  process.stderr.write(`builddit MCP server ${packageVersion()} ready on stdio (project dir: ${cwd})\n`);
 }
 

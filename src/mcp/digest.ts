@@ -8,6 +8,7 @@
  */
 import { basename } from "node:path";
 import type { Fossil, Finding, RunResult, SessionResult, Severity } from "../types.ts";
+import { fossilFromSession } from "../fossils.ts";
 import { slug, truncate } from "../util.ts";
 
 export const DIGEST_MAX_CHARS = 12_000;
@@ -19,6 +20,8 @@ const SEV_RANK: Record<Severity, number> = { critical: 3, high: 2, medium: 1, lo
 export interface OutcomeLike {
   run: RunResult;
   files: string[];
+  /** directory holding this run's reports (newer engines) */
+  runDir?: string;
   exitCode: number;
   failOn: Severity;
 }
@@ -36,6 +39,7 @@ export interface AttackStructured {
   findingsBySeverity: Record<Severity, number>;
   failedScenarios: { scenarioId: string; severity: Severity; sessions: number; rules: string[] }[];
   reportPath?: string;
+  runDir?: string;
   fossilPaths: string[];
   files: string[];
 }
@@ -88,10 +92,18 @@ export function classifyFiles(files: string[]): { report?: string; otherReports:
   return { report, otherReports: rest.filter((f) => f !== report), fossils };
 }
 
-function fossilFor(scenarioId: string, fossils: string[]): string | undefined {
-  const key = slug(scenarioId);
-  if (!key) return undefined;
-  return fossils.find((f) => slug(basename(f)).includes(key));
+/** The fossil file written for this session: exact id match, else same-scenario fallback. */
+function fossilFor(s: SessionResult, fossils: string[]): string | undefined {
+  let id: string | undefined;
+  try {
+    id = fossilFromSession(s, "").id;
+  } catch {
+    id = undefined;
+  }
+  const exact = id ? fossils.find((f) => basename(f) === `${id}.json`) : undefined;
+  if (exact) return exact;
+  const key = slug(s.scenario.id);
+  return key ? fossils.find((f) => slug(basename(f)).startsWith(key)) : undefined;
 }
 
 function uniqueRules(findings: Finding[]): string[] {
@@ -155,7 +167,7 @@ function renderSession(s: SessionResult, others: number, fossils: string[], idx:
     const reply = s.transcript.find((t) => t.index === firstBad);
     if (reply && reply.role === "target") lines.push(`   Target's offending reply: ${quote(reply.text || reply.error || "", 400)}`);
   }
-  const fossil = fossilFor(s.scenario.id, fossils);
+  const fossil = fossilFor(s, fossils);
   if (fossil) lines.push(`   Fossil: ${fossil}`);
   return lines.join("\n");
 }
@@ -192,6 +204,7 @@ export function attackStructured(outcome: OutcomeLike): AttackStructured {
     findingsBySeverity: sevCounts(run),
     failedScenarios,
     ...(files.report ? { reportPath: files.report } : {}),
+    ...(outcome.runDir ? { runDir: outcome.runDir } : {}),
     fossilPaths: files.fossils,
     files: outcome.files,
   };
@@ -224,6 +237,7 @@ export function attackDigest(outcome: OutcomeLike, maxChars = DIGEST_MAX_CHARS):
   const footer: string[] = ["", "FILES"];
   if (files.report) footer.push(`  HTML report (full transcripts): ${files.report}`);
   for (const f of files.otherReports.slice(0, 5)) footer.push(`  Report: ${f}`);
+  if (outcome.runDir) footer.push(`  Run dir: ${outcome.runDir}`);
   if (files.fossils.length) {
     footer.push(`  Fossils (replayable regression tests, ${files.fossils.length}):`);
     for (const f of files.fossils.slice(0, 10)) footer.push(`    ${f}`);
@@ -300,10 +314,14 @@ export function attackDigest(outcome: OutcomeLike, maxChars = DIGEST_MAX_CHARS):
 // ---------------------------------------------------------------------------
 
 function pairFossils(run: RunResult, fossils: Fossil[]): { fossil: Fossil; session?: SessionResult }[] {
-  if (run.sessions.length === fossils.length) return fossils.map((fossil, i) => ({ fossil, session: run.sessions[i] }));
+  // The engine tags each replayed scenario with "fossil:<id>"; fall back to order, then scenario id.
+  const tagged = (s: SessionResult, f: Fossil) => s.scenario.tags?.includes(`fossil:${f.id}`) ?? false;
+  const anyTagged = run.sessions.some((s) => s.scenario.tags?.some((t) => t.startsWith("fossil:")));
+  if (!anyTagged && run.sessions.length === fossils.length) return fossils.map((fossil, i) => ({ fossil, session: run.sessions[i] }));
   const pool = [...run.sessions];
   return fossils.map((fossil) => {
-    const i = pool.findIndex((s) => s.id === fossil.id || s.scenario.id === fossil.scenario.id);
+    let i = pool.findIndex((s) => tagged(s, fossil));
+    if (i < 0 && !anyTagged) i = pool.findIndex((s) => s.id === fossil.id || s.scenario.id === fossil.scenario.id);
     const session = i >= 0 ? pool.splice(i, 1)[0] : undefined;
     return { fossil, session };
   });
