@@ -17,7 +17,7 @@ import { z } from "zod";
 import { CONFIG_FILENAMES, ConfigZ, findConfig, listBuiltinPacks, loadPack } from "../config.ts";
 import type { ConfigInput } from "../config.ts";
 import type * as Api from "../api.ts";
-import type { EngineListener, Severity, TargetConfig } from "../types.ts";
+import type { EngineListener, TargetConfig } from "../types.ts";
 import { attackDigest, attackStructured, replayDigest, replayStructured, DIGEST_MAX_CHARS } from "./digest.ts";
 import { starterYaml } from "./starter.ts";
 
@@ -387,7 +387,7 @@ export function createBuildditMcpServer(opts: BuildditMcpOptions = {}): McpServe
         }
         const yaml = starterYaml({ target: args.target, app: args.app, canaries: args.canaries, invariants: args.invariants, packs: args.packs });
         writeFileSync(path, yaml, "utf8");
-        const note = existing && existing !== path ? `\nNote: ${existing} also exists and is found first only if builddit.yaml is missing; builddit.yaml takes precedence.` : "";
+        const note = existing && existing !== path ? `\nNote: ${existing} also exists; builddit.yaml now takes precedence over it — consider deleting the old file.` : "";
         return {
           content: [
             {
@@ -451,4 +451,3 @@ export async function startMcpServer(opts: { cwd?: string } = {}): Promise<void>
   process.stderr.write(`builddit MCP server ${packageVersion()} ready on stdio (project dir: ${resolve(opts.cwd ?? process.cwd())})\n`);
 }
 
-export type { Severity };
