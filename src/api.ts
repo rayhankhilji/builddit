@@ -146,6 +146,7 @@ export async function attack(opts: AttackOptions): Promise<AttackOutcome> {
                   llm,
                   model: config.models.tester,
                   effort: config.models.testerEffort,
+                  canaries: app.canaries,
                 }),
             }
           : undefined,
