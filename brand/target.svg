@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-280 -280 560 560" width="560" height="560" role="img" aria-label="builddit calibration target">
+  <!-- animated brand graphic: tick ring turns slowly, an impact ring pulses outward -->
+  <g fill="none" stroke="#0c0c0d">
+    <g stroke-width="2" opacity=".5">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="90s" repeatCount="indefinite"/>
+      <circle r="250" stroke-dasharray="2 12"/>
+      <circle r="227" stroke-dasharray="1.5 17.3" stroke-width="22"/>
+    </g>
+    <circle r="196" stroke-width="2" opacity=".35"/>
+    <path d="M-280 0H280M0 -280V280" stroke-width="1.5" opacity=".35"/>
+    <circle r="150" fill="#ffd21f" stroke-width="3"/>
+    <path d="M0 0V-150A150 150 0 0 0 -150 0zM0 0V150A150 150 0 0 0 150 0z" fill="#0c0c0d" stroke="none"/>
+    <circle r="150" stroke-width="3"/>
+    <circle r="150" stroke="#f0452b" stroke-width="4" opacity="0">
+      <animate attributeName="r" values="150;270" dur="3.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".7;0" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>

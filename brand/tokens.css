@@ -2,39 +2,42 @@
  * builddit brand tokens
  * One-liner: "Crash-test your AI agent before your users do."
  *
- * Neutral near-black UI, one restrained accent (crash-test yellow), signal colours
- * used only for status. The product UI is the illustration; no mascots.
- * Type: Inter (UI and display, weight 500-600, tight tracking) · Geist Mono (code, ids)
- *   https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap
+ * The crash lab: paper, ink and signal yellow, with the crash-test target as the mark.
+ * Calibration details (tick rings, crosshairs, measuring tape) are the graphic language.
+ * Product footage (scripts/studio) carries the visuals; each scene has its own backdrop.
+ *
+ * Type: Archivo, one variable family used at three widths:
+ *   display  wdth 116, wght 800, tracking -0.04em   (headlines)
+ *   text     wdth 100, wght 400-600                 (body, UI)
+ *   label    wdth 84,  wght 700, caps, tracking .14em
+ * Code: Geist Mono.
+ *   https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist+Mono:wght@400;500;600&display=swap
  */
 :root {
-  /* surfaces (dark is the primary theme) */
-  --bg: #08090a;
-  --bg-1: #0d0e10;
-  --bg-2: #121316;
-  --bg-3: #191a1e;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.11);
+  --paper: #f5f5f1;
+  --paper-2: #ebebe5;
+  --card: #ffffff;
+  --ink: #0c0c0d;
+  --ink-2: #45464a;
+  --ink-3: #7b7c80;
+  --rule: #d9d9d2;
 
-  /* text */
-  --fg: #f7f8f8;
-  --fg-2: #d0d6e0;
-  --fg-3: #8a8f98;
-  --fg-4: #62666d;
+  --signal: #ffd21f;       /* brand: crash-test yellow */
+  --signal-deep: #f5b800;
+  --impact: #f0452b;       /* broke */
+  --pass: #14a06c;         /* held / fixed */
+  --lab: #2545f2;          /* report backdrop */
 
-  /* accent + status */
-  --brand: #f5c542;   /* crash-test yellow: logo, highlights, focus. Use sparingly. */
-  --red: #eb5757;     /* broke / critical */
-  --orange: #f2994a;  /* high */
-  --green: #4cb782;   /* held up / fixed */
-  --blue: #6e7bf2;    /* info, low */
+  --night: #0c0c0d;        /* dark sections, terminals */
+  --night-2: #17181b;
 
-  /* shape + motion */
-  --radius-sm: 7px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --lift: 0 3px 0 var(--ink);   /* solid "pressed sticker" edge on interactive things */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }

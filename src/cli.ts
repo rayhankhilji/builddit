@@ -99,12 +99,8 @@ function overridesFrom(f: Flags): AttackOverrides {
 }
 
 function modeBanner(mode: AttackOverrides["mode"]): void {
-  const resolved = resolveMode(mode ?? "auto");
-  if (resolved === "scripted") {
-    process.stderr.write(
-      "› scripted mode: deterministic attack scripts, no LLM, no API key, no cost.\n" +
-        "  Set ANTHROPIC_API_KEY (or use --mode llm) to unleash adaptive Claude-driven tester agents + LLM judge.\n\n",
-    );
+  if (resolveMode(mode ?? "auto") === "scripted" && mode !== "scripted") {
+    process.stderr.write("  No ANTHROPIC_API_KEY found, so attacks are scripted: free and the same every run.\n  Add a key to let Claude play the attackers and grade your plain-English rules.\n");
   }
 }
 
@@ -126,11 +122,9 @@ function summarize(outcome: AttackOutcome): number {
   const fossils = outcome.files.filter(isFossil);
   printSummary(outcome.run, outcome.files.filter((p) => !isFossil(p)).map(rel));
   if (fossils.length) {
-    process.stdout.write(`  ${fossils.length} new fossil(s) saved to ${rel(dirname(fossils[0]))}/ — replay them anytime with \`builddit replay\`\n`);
+    process.stdout.write(`  Saved   ${fossils.length} crash${fossils.length === 1 ? "" : "es"} as regression tests. Fix your agent, then run: builddit replay\n`);
   }
-  if (outcome.exitCode) {
-    process.stdout.write(`\n  exit 1: findings at or above "${outcome.failOn}" (change with --fail-on)\n`);
-  }
+  process.stdout.write("\n");
   return outcome.exitCode;
 }
 
@@ -153,7 +147,7 @@ async function cmdDemo(f: Flags): Promise<number> {
   const config = await demoConfig(f.hardened);
   const overrides = overridesFrom(f);
   modeBanner(overrides.mode);
-  process.stderr.write(`› target: SkyHop Assist (${variant}) — a deliberately ${variant === "leaky" ? "vulnerable" : "hardened"} demo airline support bot\n\n`);
+  process.stderr.write(`  Demo target: SkyHop Assist, a deliberately ${variant === "leaky" ? "vulnerable" : "hardened"} airline support bot.\n`);
   const outcome = await attack({ config, overrides, listener: createConsoleReporter({ verbose: f.verbose }), write: !f["no-write"] });
   return summarize(outcome);
 }
@@ -178,7 +172,7 @@ async function cmdReplay(f: Flags, paths: string[]): Promise<number> {
         "  Set ANTHROPIC_API_KEY for a full replay, or add a deterministic check (must_not_match, forbidden_tool, ...) to those scenarios.\n",
     );
   }
-  process.stderr.write(`\n› replayed ${outcome.fossils.length} fossil(s): ${stillFailing} still breach, ${outcome.fossils.length - stillFailing} fixed\n`);
+  process.stderr.write(`\n  Replayed ${outcome.fossils.length} saved crash${outcome.fossils.length === 1 ? "" : "es"}: ${outcome.fossils.length - stillFailing} fixed, ${stillFailing} still break.\n`);
   return summarize(outcome);
 }
 

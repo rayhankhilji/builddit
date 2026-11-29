@@ -10,15 +10,9 @@ const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const si = require("simple-icons");
 
-const LUCIDE = [
-  "history", "package", "list-checks", "settings-2", "loader-circle", "circle-x", "circle-check", "venetian-mask", "plane", "copy",
-  "check", "arrow-right", "chevron-right", "shield-alert", "repeat-2", "wrench", "timer", "octagon-alert", "terminal", "file-code-2",
-  "globe", "code-xml", "cpu", "mail", "file-text", "paperclip", "send-horizontal", "x", "minus", "lock", "sparkles", "git-pull-request",
-  "play", "rotate-ccw", "book-open", "star", "braces", "search", "user-round", "bot", "link-2", "square-terminal", "plug-zap",
-  "scroll-text", "gauge", "credit-card", "ticket",
-];
-const OCTICONS = ["x-circle-fill-16", "check-circle-fill-16", "blocked-16", "git-pull-request-16", "mark-github-16", "dot-fill-16", "x-circle-fill-24", "check-circle-fill-24"];
-const BRANDS = ["siAnthropic", "siClaude", "siCursor", "siGithub", "siGithubactions", "siVercel", "siLangchain", "siModelcontextprotocol", "siPython", "siNodedotjs", "siOllama", "siGooglegemini", "siMistralai", "siTypescript"];
+const LUCIDE = ["copy", "check", "arrow-up-right", "arrow-right", "star", "book-open", "play", "pause", "corner-down-right"];
+const OCTICONS = [];
+const BRANDS = ["siAnthropic", "siClaude", "siCursor", "siGithub", "siGithubactions", "siVercel", "siLangchain", "siModelcontextprotocol", "siPython", "siNodedotjs", "siOllama"];
 
 const inner = (svg) => svg.replace(/<!--[\s\S]*?-->/g, "").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/\s+/g, " ").trim();
 

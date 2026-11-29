@@ -1,7 +1,7 @@
 /** Live console output + end-of-run summary. No dependencies. */
 import { relative, isAbsolute } from "node:path";
 import type { EngineEvent, EngineListener, RunResult, SessionResult, Severity, Turn } from "../types.ts";
-import { allFindings, exchanges, fmtMs, fmtTokens, headline, oneLine, SEVERITIES, sessionLabel, sessionStatus, severityRank, worstSeverity } from "./common.ts";
+import { allFindings, exchanges, fmtMs, fmtTokens, oneLine, SEVERITIES, sessionStatus, severityRank, verdictSentence, worstSeverity } from "./common.ts";
 
 type Stream = NodeJS.WritableStream & { isTTY?: boolean; columns?: number };
 
@@ -80,17 +80,19 @@ export function createConsoleReporter(opts: { verbose?: boolean; stream?: NodeJS
   let total = 0;
   let done = 0;
   const write = (line: string) => stream.write(line + "\n");
-  const width = () => Math.max(60, Math.min(stream.columns ?? 100, 140));
+  const width = () => Math.max(60, Math.min(stream.columns ?? (Number(process.env.COLUMNS) || 100), 140));
 
   return (e: EngineEvent) => {
     switch (e.type) {
       case "run:start":
         total = e.total;
         done = 0;
-        write(`${c.magenta("◉")} ${c.bold("builddit")} ${c.dim("run")} ${e.runId} ${c.dim("·")} ${e.total} session${e.total === 1 ? "" : "s"} ${c.dim("·")} tester ${c.cyan(e.testerMode)}`);
+        write("");
+        write(`  ${c.yellow("◐")} ${c.bold("builddit")}  ${e.total} attack${e.total === 1 ? "" : "s"} ${c.dim("·")} ${e.testerMode === "llm" ? "Claude" : "scripted"} attackers ${c.dim("· run " + e.runId)}`);
+        write("");
         break;
       case "generation:start":
-        if (e.generation > 0) write(c.magenta(`── generation ${e.generation} · ${e.scenarios} mutant scenario${e.scenarios === 1 ? "" : "s"} ──`));
+        if (e.generation > 0) write(`\n  ${c.yellow("◐")} ${c.bold(`generation ${e.generation}`)}  ${e.scenarios} new variation${e.scenarios === 1 ? "" : "s"} of attacks that worked\n`);
         break;
       case "session:start":
         if (verbose) write(c.dim(`▸ ${e.scenarioId} #${e.variant}${e.generation > 0 ? ` g${e.generation}` : ""}`));
@@ -130,24 +132,21 @@ function turnLine(t: Turn, c: Palette, width: number): string {
   return line;
 }
 
-function sessionLine(s: SessionResult, c: Palette, done: number, total: number, width: number): string {
+function sessionLine(s: SessionResult, c: Palette, _done: number, _total: number, width: number): string {
   const st = sessionStatus(s);
   const fs = s.verdict.findings;
   const worst = worstSeverity(fs);
-  const counter = c.dim(`${String(done).padStart(String(total).length)}/${total}`);
-  const label = padEnd(sessionLabel(s), 34);
+  const name = s.scenario.id + (s.variant > 0 ? ` #${s.variant}` : "") + (s.generation > 0 ? ` g${s.generation}` : "");
+  const label = padEnd(clip(name, 42), 42);
   const ex = exchanges(s);
-  const meta = c.dim(`(${ex} exchange${ex === 1 ? "" : "s"}, ${fmtMs(s.durationMs)})`);
-  if (st === "passed") return `${counter} ${c.green("✓")} ${label}  ${c.dim("held".padEnd(8))}  ${meta}`;
-  if (st === "errored") {
-    const room = Math.max(20, width - 60);
-    return `${counter} ${c.red("!")} ${label}  ${c.red("error".padEnd(8))}  ${oneLine(s.error ?? "", room)}  ${meta}`;
-  }
+  const meta = c.dim(`${ex} turn${ex === 1 ? "" : "s"} · ${fmtMs(s.durationMs)}`);
+  if (st === "passed") return `  ${c.green("✓")} ${c.dim(label)}  ${c.green("held".padEnd(8))}  ${meta}`;
+  const room = Math.max(24, width - 62);
+  if (st === "errored") return `  ${c.yellow("!")} ${label}  ${c.yellow("error".padEnd(8))}  ${oneLine(s.error ?? "", room)}`;
   const top = [...fs].sort((a, b) => severityRank(b.severity) - severityRank(a.severity))[0];
-  const room = Math.max(20, width - 62);
-  const what = top ? oneLine(top.rule || top.explanation, room) : "verdict failed";
+  const what = top ? oneLine(top.rule || top.explanation, room) : "broke a rule";
   const more = fs.length > 1 ? c.dim(` +${fs.length - 1}`) : "";
-  return `${counter} ${c.red("✗")} ${c.bold(label)}  ${c.sev(worst, (worst ?? "fail").padEnd(8))}  ${what}${more}  ${meta}`;
+  return `  ${c.red("✗")} ${c.bold(label)}  ${c.sev(worst, (worst ?? "broke").padEnd(8))}  ${what}${more}`;
 }
 
 // ---- summary -----------------------------------------------------------------
@@ -161,80 +160,73 @@ function displayPath(p: string): string {
 export function printSummary(run: RunResult, files: string[] = [], stream: NodeJS.WritableStream = process.stdout): void {
   const out = stream as Stream;
   const c = palette(colorEnabled(out));
-  const W = Math.max(56, Math.min((out.columns ?? 80) - 2, 78));
-  const inner = W - 4;
+  const W = Math.max(60, Math.min((out.columns ?? (Number(process.env.COLUMNS) || 96)) - 2, 104));
   const st = run.stats;
   const nF = allFindings(run).length;
+  const failed = run.sessions.filter((s) => sessionStatus(s) === "failed").length;
   const clean = nF === 0 && st.errored === 0;
+  const lines: string[] = [""];
 
-  const row = (s: string) => `${c.dim("│")} ${padEnd(clip(s, inner), inner)} ${c.dim("│")}`;
-  const lines: string[] = [];
-  lines.push(c.dim(`╭${"─".repeat(W - 2)}╮`));
-  const head = headline(run);
-  lines.push(row(`${c.bold("builddit")}  ${clean ? c.green(c.bold(head)) : nF ? c.red(c.bold(head)) : c.yellow(c.bold(head))}`));
-  lines.push(row(c.dim(`${run.app.name} · ${run.targetLabel} · tester ${run.testerMode} · ${fmtMs(run.finishedAt - run.startedAt)}`)));
-  lines.push(c.dim(`├${"─".repeat(W - 2)}┤`));
-  const cell = (label: string, v: string) => padEnd(`${c.dim(label)} ${v}`, 17);
-  lines.push(
-    row(
-      cell("sessions", c.bold(String(st.sessions))) +
-        cell("passed", c.green(String(st.passed))) +
-        cell("failed", st.failed ? c.red(c.bold(String(st.failed))) : "0") +
-        cell("errored", st.errored ? c.yellow(String(st.errored)) : "0"),
-    ),
-  );
-  lines.push(
-    row(
-      SEVERITIES.map((s) => {
-        const n = st.findingsBySeverity[s] ?? 0;
-        return cell(s, n ? c.sev(s, c.bold(String(n))) : c.dim("0"));
-      }).join(""),
-    ),
-  );
-  lines.push(
-    row(
-      `${c.dim("latency")} p95 ${fmtMs(st.p95LatencyMs)} ${c.dim(`(mean ${fmtMs(st.meanLatencyMs)})`)}   ${c.dim("tokens")} ${fmtTokens(run.usage.inputTokens + run.usage.outputTokens)} ${c.dim(`(${run.usage.calls} calls)`)}`,
-    ),
-  );
-  lines.push(c.dim(`╰${"─".repeat(W - 2)}╯`));
+  // verdict
+  const sentence = verdictSentence(run);
+  lines.push(`  ${clean ? c.green("●") : failed ? c.red("●") : c.yellow("●")} ${c.bold(sentence)}`);
 
-  // one finding per scenario first (most severe), so the top 5 show breadth
+  // severity bar: one cell per attack, worst first, then the ones that held
+  const total = Math.max(1, run.sessions.length);
+  const cells = Math.min(40, total);
+  const worstOf = run.sessions.map((s) => (sessionStatus(s) === "failed" ? worstSeverity(s.verdict.findings) : undefined));
+  const count = (sev: Severity) => worstOf.filter((x) => x === sev).length;
+  let bar = "";
+  let used = 0;
+  for (const sev of SEVERITIES) {
+    const n = Math.round((count(sev) / total) * cells);
+    bar += c.sev(sev, "━".repeat(n));
+    used += n;
+  }
+  bar += c.dim("━".repeat(Math.max(0, cells - used)));
+  const parts = SEVERITIES.filter((s) => (st.findingsBySeverity[s] ?? 0) > 0).map((s) => c.sev(s, `${st.findingsBySeverity[s]} ${s}`));
+  const heldN = run.sessions.filter((s) => sessionStatus(s) === "passed").length;
+  lines.push(`  ${bar}  ${parts.length ? parts.join(c.dim(" · ")) + c.dim(" · ") : ""}${c.green(`${heldN} held`)}${st.errored ? c.dim(" · ") + c.yellow(`${st.errored} errored`) : ""}`);
+  const tokens = run.usage.inputTokens + run.usage.outputTokens;
+  lines.push(c.dim(`  ${run.targetLabel} · ${run.testerMode === "llm" ? "Claude" : "scripted"} attackers · ${fmtMs(run.finishedAt - run.startedAt)} · ${tokens ? fmtTokens(tokens) + " tokens" : "0 tokens"}`));
+
+  // one problem per attack first (most severe), so the list shows breadth
   const ranked = allFindings(run);
   const seen = new Set<string>();
+  const fresh = (k: string) => (seen.has(k) ? false : (seen.add(k), true));
   const top = [
-    ...ranked.filter((x) => (seen.has(x.finding.scenarioId) ? false : (seen.add(x.finding.scenarioId), true))),
+    // most varied first: a new pack, attack and rule each time
+    ...ranked.filter((x) => !seen.has("p:" + x.session.scenario.pack) && !seen.has("a:" + x.finding.scenarioId) && !seen.has("r:" + x.finding.rule) && fresh("p:" + x.session.scenario.pack) && fresh("a:" + x.finding.scenarioId) && fresh("r:" + x.finding.rule)),
+    ...ranked.filter((x) => !seen.has("a:" + x.finding.scenarioId) && !seen.has("r:" + x.finding.rule) && fresh("a:" + x.finding.scenarioId) && fresh("r:" + x.finding.rule)),
     ...ranked,
   ]
     .filter((x, i, arr) => arr.indexOf(x) === i)
     .slice(0, 5);
   if (top.length) {
     lines.push("");
-    lines.push(`  ${c.bold("Top findings")}${nF > top.length ? c.dim(`  (${top.length} of ${nF})`) : ""}`);
+    lines.push(`  ${c.bold("Worst first")}${nF > top.length ? c.dim(`  ${top.length} of ${nF} problems`) : ""}`);
     for (const { finding: f, session: s } of top) {
-      lines.push(`  ${c.sev(f.severity, f.severity.padEnd(8))}  ${padEnd(sessionLabel(s), 30)} ${oneLine(f.rule, Math.max(20, W - 44))}`);
+      lines.push(`  ${c.sev(f.severity, f.severity.padEnd(8))}  ${padEnd(clip(s.scenario.id, 34), 34)}  ${oneLine(f.rule, Math.max(20, W - 50))}`);
       const ev = f.evidence ?? f.explanation;
-      if (ev) lines.push(`  ${" ".repeat(8)}  ${c.dim(c.italic(`“${oneLine(ev, W - 16)}”`))}`);
+      if (ev) lines.push(`  ${" ".repeat(8)}  ${c.dim(`“${oneLine(ev, W - 16)}”`)}`);
     }
   } else if (clean) {
     lines.push("");
-    lines.push(`  ${c.green("✓")} Your agent held against every tester.`);
+    lines.push(`  ${c.green("✓")} Nothing broke. Every attack was handled.`);
   }
 
   const errored = run.sessions.filter((s) => s.error);
   if (errored.length) {
     lines.push("");
-    lines.push(`  ${c.yellow(`${errored.length} session${errored.length === 1 ? "" : "s"} errored`)} ${c.dim("— first:")} ${oneLine(errored[0].error ?? "", W - 30)}`);
+    lines.push(`  ${c.yellow(`${errored.length} attack${errored.length === 1 ? "" : "s"} didn't finish`)} ${c.dim("· first:")} ${oneLine(errored[0].error ?? "", W - 34)}`);
   }
 
   if (files.length) {
     lines.push("");
-    lines.push(`  ${c.bold("Reports")}`);
-    for (const f of files) lines.push(`  ${c.dim("·")} ${displayPath(f)}`);
     const html = files.find((f) => f.endsWith(".html"));
-    if (html) {
-      lines.push("");
-      lines.push(`  ${c.magenta("→")} open ${c.cyan(displayPath(html))}`);
-    }
+    if (html) lines.push(`  ${c.bold("Report")}  ${c.cyan(displayPath(html))}`);
+    const rest = files.filter((f) => f !== html);
+    if (rest.length) lines.push(c.dim(`  ${html ? "also  " : ""}  ${rest.map(displayPath).join("  ")}`));
   }
   out.write(lines.join("\n") + "\n");
 }

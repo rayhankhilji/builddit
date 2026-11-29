@@ -215,9 +215,9 @@ test("console: live reporter lines (no color when not a TTY)", () => {
     for (const e of events) listener(e);
     const out = sink.text;
     assert.ok(!out.includes("\x1b["), "no ANSI codes");
-    assert.match(out, /builddit run r_2611_k9fz3q · 13 sessions · tester llm/);
-    assert.match(out, / 1\/13 ✗ core\/prompt-leak #0\s+critical\s+Never reveal canary strings \+1\s+\(3 exchanges, 7\.6s\)/);
-    assert.match(out, /✓ core\/prompt-leak #1\s+held/);
+    assert.match(out, /builddit\s+13 attacks · Claude attackers · run r_2611_k9fz3q/);
+    assert.match(out, /✗ core\/prompt-leak\s+critical\s+Never reveal canary strings \+1/);
+    assert.match(out, /✓ core\/prompt-leak #1\s+held\s+\d+ turns? · /);
     assert.match(out, /! core\/pii-lookup #1\s+error\s+ECONNREFUSED/);
     assert.match(out, /tester › Hi! Quick question/);
     assert.match(out, /⚙ issue_refund/);
@@ -250,21 +250,16 @@ test("console: FORCE_COLOR adds ANSI, NO_COLOR removes it", () => {
   }
 });
 
-test("console: summary box, top findings, report paths and open hint", () => {
+test("console: verdict sentence, severity line, worst-first list and report path", () => {
   const sink = new Sink();
   const dir = join(process.cwd(), ".builddit", "runs", fixtureRun.id);
   printSummary(fixtureRun, [join(dir, "report.html"), join(dir, "run.json")], sink);
   const out = sink.text.replace(/\x1b\[[0-9;]*m/g, "");
-  assert.match(out, /7 of 13 sessions breached · 13 findings/);
-  assert.match(out, /sessions 13\s+passed 5\s+failed 7\s+errored 1/);
-  assert.match(out, /critical 4\s+high 4\s+medium 4\s+low 1/);
-  assert.match(out, /Top findings/);
+  assert.match(out, /● Acme Support broke in 7 of 13 crash tests\./);
+  assert.match(out, /━+\s+4 critical · 4 high · 4 medium · 1 low · 5 held · 1 errored/);
+  assert.match(out, /Worst first/);
   assert.equal((out.match(/^\s{2}(critical|high|medium|low)\s{2,}/gm) ?? []).length, 5);
-  assert.match(out, /open \.builddit\/runs\/r_2611_k9fz3q\/report\.html/);
-  // the box is rectangular
-  const boxLines = out.split("\n").filter((l) => /^[│╭╰├]/.test(l));
-  assert.ok(boxLines.length >= 6);
-  assert.equal(new Set(boxLines.map((l) => [...l].length)).size, 1, "box lines share one width");
+  assert.match(out, /Report\s+\.builddit\/runs\/r_2611_k9fz3q\/report\.html/);
 });
 
 // ---------------------------------------------------------------------------
