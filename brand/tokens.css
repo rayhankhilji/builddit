@@ -1,55 +1,40 @@
 /*
  * builddit brand tokens
- * Concept: crash-test dummies for AI agents.
  * One-liner: "Crash-test your AI agent before your users do."
  *
- * Palette: espresso / cream / burnt orange / forest / plum / butter yellow.
- * Type: Bricolage Grotesque (display) · Geist (text) · Geist Mono (code) · Caveat (handwritten notes)
- * Google Fonts:
- *   https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap
+ * Neutral near-black UI, one restrained accent (crash-test yellow), signal colours
+ * used only for status. The product UI is the illustration; no mascots.
+ * Type: Inter (UI and display, weight 500-600, tight tracking) · Geist Mono (code, ids)
+ *   https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap
  */
 :root {
-  /* core */
-  --paper: #f6efe2;      /* warm test-lab paper */
-  --paper-2: #ece2d0;    /* panels, sunk areas */
-  --card: #fbf7ef;       /* raised cards */
-  --ink: #1d1712;        /* outlines, text */
-  --ink-2: #5a5045;      /* secondary text */
-  --ink-3: #8f887c;      /* tertiary / captions */
-  --line: #dccfb9;       /* hairlines */
+  /* surfaces (dark is the primary theme) */
+  --bg: #08090a;
+  --bg-1: #0d0e10;
+  --bg-2: #121316;
+  --bg-3: #191a1e;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.11);
 
-  /* signal */
-  --crash: #f3c24b;      /* crash-test yellow: brand */
-  --crash-deep: #d9a521;
-  --breach: #e2611f;     /* something broke */
-  --breach-soft: #fbe0d0;
-  --held: #138a5f;       /* agent held up */
-  --held-soft: #d5ecdf;
-  --plum: #4d3f91;       /* secondary illustration colour */
-  --forest: #0e5a43;
-  --espresso: #1d1712;   /* dark sections */
-  --sky-soft: #e4e0f4;
-  --blush: #e9a58f;
+  /* text */
+  --fg: #f7f8f8;
+  --fg-2: #d0d6e0;
+  --fg-3: #8a8f98;
+  --fg-4: #62666d;
 
-  /* severity */
-  --sev-critical: #e2611f;
-  --sev-high: #f0912e;
-  --sev-medium: #d9a521;
-  --sev-low: #4d3f91;
+  /* accent + status */
+  --brand: #f5c542;   /* crash-test yellow: logo, highlights, focus. Use sparingly. */
+  --red: #eb5757;     /* broke / critical */
+  --orange: #f2994a;  /* high */
+  --green: #4cb782;   /* held up / fixed */
+  --blue: #6e7bf2;    /* info, low */
 
-  /* shape */
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 22px;
-  --stroke: 2.5px;
-  --shadow-pop: 4px 4px 0 var(--ink);   /* sticker-style offset shadow */
-  --shadow-soft: 0 1px 0 rgba(29, 27, 22, 0.04), 0 8px 24px -12px rgba(29, 27, 22, 0.18);
+  /* shape + motion */
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* motion */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }

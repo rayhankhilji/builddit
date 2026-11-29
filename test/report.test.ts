@@ -76,10 +76,10 @@ test("html: client never uses innerHTML / eval; only network is the optional Goo
   assert.ok(!/<link[^>]+stylesheet|<script[^>]+src=|@import/.test(outside));
 });
 
-test("html: verdict sentence in title, brand artwork is static markup", () => {
+test("html: verdict sentence in title, brand mark is static markup", () => {
   const html = renderHtml(fixtureRun);
   assert.match(html, /<title>Acme Support broke in 7 of 13 crash tests\. · builddit<\/title>/);
-  assert.equal((html.match(/<template id="tpl-/g) ?? []).length, 4);
+  assert.equal((html.match(/<template id="tpl-/g) ?? []).length, 1);
   const clean = makeFixtureRun();
   clean.sessions = clean.sessions.filter((x) => x.verdict.passed && !x.error);
   assert.match(renderHtml(clean), /<title>Acme Support held up in all 5 crash tests\. · builddit<\/title>/);
