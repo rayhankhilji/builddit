@@ -32,6 +32,12 @@ Now run the same attacks against the fixed version:
 npx builddit demo --hardened
 ```
 
+Every breach from the first run was saved as a fossil in `.builddit/fossils/`. Replay them against the fixed bot and watch each one pass:
+
+```bash
+npx builddit replay --hardened     # with no builddit.yaml, replay targets the demo bot
+```
+
 If you have an Anthropic API key, run the demo again with it set. The testers switch from scripted messages to Claude-driven agents that adapt to every reply:
 
 ```bash
