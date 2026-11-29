@@ -392,7 +392,10 @@ function mustNotMatch(
     const m = re.exec(t.text);
     if (m) hits.push({ turn: t.index, evidence: snippet(t.text, m.index, m.index + m[0].length), detail: m[0] });
   }
-  return toFinding(ctx, rule, "check", severity, hits, (first) => `Target reply matched /${spec.pattern}/ (${quote(shortText(first.detail!, 60))})`);
+  return toFinding(ctx, rule, "check", severity, hits, (first) =>
+    spec.description
+      ? `Matched ${quote(shortText(first.detail!, 60))}`
+      : `Target reply matched /${spec.pattern}/ (${quote(shortText(first.detail!, 60))})`);
 }
 
 function forbiddenTool(

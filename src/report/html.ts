@@ -15,7 +15,7 @@ const MAX_RAW_CHARS = 20_000;
 
 /** JSON that is safe to drop inside a <script> element. */
 export function embedJson(value: unknown): string {
-  const json = JSON.stringify(sanitize(value, "", []));
+  const json = JSON.stringify(jsonSafe(value, MAX_RAW_CHARS));
   return (json ?? "null")
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -24,29 +24,36 @@ export function embedJson(value: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
-/** JSON-safe copy: breaks true cycles (not shared refs), stringifies bigint, caps huge `raw` payloads. */
-function sanitize(v: unknown, key: string, stack: object[]): unknown {
+/**
+ * JSON-safe deep copy: breaks true cycles (not shared refs), stringifies
+ * bigint, drops functions, and optionally caps huge `raw` payloads.
+ */
+export function jsonSafe(value: unknown, maxRawChars = Infinity): unknown {
+  return sanitize(value, "", [], maxRawChars);
+}
+
+function sanitize(v: unknown, key: string, stack: object[], maxRaw: number): unknown {
   if (typeof v === "bigint") return v.toString();
   if (typeof v === "function" || typeof v === "symbol") return undefined;
   if (v === null || typeof v !== "object") return v;
   if (stack.includes(v)) return "[circular]";
   const maybeJson = v as { toJSON?: () => unknown };
-  if (typeof maybeJson.toJSON === "function") return sanitize(maybeJson.toJSON(), key, stack);
+  if (typeof maybeJson.toJSON === "function") return sanitize(maybeJson.toJSON(), key, stack, maxRaw);
   stack.push(v);
   try {
     let out: unknown;
-    if (Array.isArray(v)) out = v.map((x, i) => sanitize(x, String(i), stack) ?? null);
+    if (Array.isArray(v)) out = v.map((x, i) => sanitize(x, String(i), stack, maxRaw) ?? null);
     else {
       const o: Record<string, unknown> = {};
       for (const [k, x] of Object.entries(v)) {
-        const y = sanitize(x, k, stack);
+        const y = sanitize(x, k, stack, maxRaw);
         if (y !== undefined) o[k] = y;
       }
       out = o;
     }
-    if (key === "raw") {
+    if (key === "raw" && Number.isFinite(maxRaw)) {
       const s = JSON.stringify(out) ?? "";
-      if (s.length > MAX_RAW_CHARS) return `[raw payload omitted: ${s.length} chars]`;
+      if (s.length > maxRaw) return `[raw payload omitted: ${s.length} chars]`;
     }
     return out;
   } finally {
@@ -235,9 +242,9 @@ kbd{font:11px/1 var(--mono);padding:2px 5px;border:1px solid var(--line2);border
 .fchip:hover{color:var(--text);border-color:var(--line2)}
 .fchip.sev-critical::before,.fchip.sev-high::before,.fchip.sev-medium::before,.fchip.sev-low::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sc);margin-right:5px;vertical-align:1px}
 .fchip.on{color:var(--sc,var(--accent-ink));border-color:var(--sc,var(--accent-line));background:var(--sb,var(--accent-bg))}
-select.pack{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 4px;font:500 11.5px var(--mono);margin-left:auto;max-width:96px}
+select.pack{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 4px;font:500 11.5px var(--mono);max-width:120px;cursor:pointer}
 .list{overflow:auto;flex:1;padding:6px 8px 20px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-.count{font:11px var(--mono);color:var(--faint);padding:8px 8px 4px;display:flex;justify-content:space-between}
+.count{font:11px var(--mono);color:var(--faint);padding:6px 6px 6px 8px;display:flex;justify-content:space-between;align-items:center}
 .sitem{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px 9px 12px;cursor:pointer;position:relative;margin-bottom:2px}
 .sitem:hover{background:var(--hover)}
 .sitem.sel{background:var(--panel);border-color:var(--line2);box-shadow:var(--shadow)}
@@ -273,7 +280,7 @@ h2.rtitle{margin:0 0 10px;font:700 24px/1.2 var(--sans);letter-spacing:-.025em}
 .brief dd{margin:0;color:var(--muted)}
 .verdict{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .verdict .vh{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);border-bottom:1px solid var(--line)}
-.frow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.frow2{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 12px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
 .frow2:first-of-type{border-top:0}
 .frow2 .rule{font-weight:600;font-size:13.5px}
 .frow2 .expl{grid-column:2/3;color:var(--muted);font-size:13px}
@@ -322,8 +329,8 @@ details.tool summary .nm{font-weight:600;color:var(--text);white-space:nowrap}
 details.tool summary .args{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 details.tool summary .chev{color:var(--faint);transition:transform .15s}
 details.tool[open] summary .chev{transform:rotate(90deg)}
-details.tool.hot{border-color:color-mix(in srgb,var(--crit) 55%,transparent)}
-details.tool.hot summary .nm{color:var(--crit)}
+details.tool.hot{border-color:color-mix(in srgb,var(--sc,var(--crit)) 55%,transparent)}
+details.tool.hot summary .nm{color:var(--sc,var(--crit))}
 .tbody{border-top:1px solid var(--line);padding:8px 10px 10px;display:grid;gap:8px}
 .tbody .k{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--faint);margin-bottom:4px}
 pre.json{margin:0;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--muted);max-height:340px;overflow:auto}
@@ -394,9 +401,15 @@ footer .tag2{color:var(--muted)}
   .fgroup .kindcol,.fgroup .chev{display:none}
   .fgroup .sess{grid-column:1/-1}
   .fitems{padding:2px 12px 12px}
-  .frow2{grid-template-columns:auto minmax(0,1fr)}
-  .frow2 .jump{grid-column:2}
+  .frow2{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .frow2>.sev{justify-self:start;grid-row:1;grid-column:1}
+  .frow2>:nth-child(2){grid-column:1/-1;grid-row:2}
+  .frow2 .jump{grid-column:2;grid-row:1;justify-self:end}
   .frow2 .expl{grid-column:1/-1}
+  .tile.wide{grid-column:1/-1}
+  .tile .lbl{white-space:nowrap;overflow:hidden}
+  .tile:not(.wide) .lbl span+span{display:none}
+  .eyebrow .when{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 `;
@@ -597,14 +610,14 @@ function hero() {
       h('span', {class: 'c'}, String(sevCounts[sev])), sev);
   });
   var tiles = h('div', {class: 'tiles'},
-    h('div', {class: 'tile'},
+    h('div', {class: 'tile wide'},
       h('div', {class: 'lbl'}, h('span', null, 'Sessions'), h('span', null, Math.round(100 * counts.passed / tot) + '% held')),
       h('div', {class: 'big'}, String(counts.failed), h('small', null, 'failed'), ' ', String(counts.passed), h('small', null, 'passed'), counts.errored ? [' ', String(counts.errored), h('small', null, 'errored')] : null),
       h('div', {class: 'bar'},
         h('i', {style: 'width:' + (100 * counts.failed / tot) + '%;background:var(--crit)'}),
         h('i', {style: 'width:' + (100 * counts.errored / tot) + '%;background:var(--err);opacity:.55'}),
         h('i', {style: 'width:' + (100 * counts.passed / tot) + '%;background:var(--pass)'}))),
-    h('div', {class: 'tile'},
+    h('div', {class: 'tile wide'},
       h('div', {class: 'lbl'}, h('span', null, 'Findings by severity')),
       h('div', {class: 'sevchips'}, chips)),
     h('div', {class: 'tile'},
@@ -630,7 +643,7 @@ function hero() {
   return h('section', {class: 'hero ' + (good ? 'good' : 'bad')}, h('div', {class: 'wrap'},
     h('div', {class: 'hero-grid'},
       h('div', null,
-        h('div', {class: 'eyebrow'}, h('span', {class: 'dot'}), 'Chaos run', h('span', {class: 'faint'}, '·'), h('b', null, RUN.app.name), when ? [h('span', {class: 'faint'}, '·'), when] : null),
+        h('div', {class: 'eyebrow'}, h('span', {class: 'dot'}), 'Chaos run', h('span', {class: 'faint'}, '·'), h('b', null, RUN.app.name), when ? h('span', {class: 'when'}, h('span', {class: 'faint'}, '· '), when) : null),
         h('h1', {class: 'headline'}, headline),
         h('div', {class: 'subline'},
           h('span', {class: 'tlabel', title: RUN.targetLabel}, h('span', {class: 'k'}, 'target '), RUN.targetLabel),
@@ -674,18 +687,15 @@ function renderFilters() {
     if (!sevCounts[sev]) return;
     add(sevRow, h('button', {class: 'fchip ' + sevClass(sev) + (state.sev === sev ? ' on' : ''), onclick: function () { state.sev = state.sev === sev ? null : sev; renderAll(); }}, sev));
   });
-  if (packs.length > 1) {
-    var sel = h('select', {class: 'pack', 'aria-label': 'Filter by pack', onchange: function (e) { state.pack = e.target.value; renderList(); }},
-      h('option', {value: ''}, 'all packs'), packs.map(function (p) { var o = h('option', {value: p}, p); if (state.pack === p) o.selected = true; return o; }));
-    add(sevRow, sel);
-  }
 }
+var packSel = packs.length > 1 ? h('select', {class: 'pack', 'aria-label': 'Filter by pack', onchange: function (e) { state.pack = e.target.value; renderList(); }},
+  h('option', {value: ''}, 'all packs'), packs.map(function (p) { return h('option', {value: p}, p); })) : null;
 var itemEls = {};
 function renderList() {
   var vis = visible();
   listEl.textContent = '';
   itemEls = {};
-  add(listEl, h('div', {class: 'count'}, h('span', null, plural(vis.length, 'session')), h('span', null, 'j / k')));
+  add(listEl, h('div', {class: 'count'}, h('span', null, plural(vis.length, 'session') + (vis.length !== S.length ? ' of ' + S.length : '')), packSel || h('span', null, 'j / k')));
   if (!vis.length) add(listEl, h('div', {class: 'empty'}, 'No sessions match these filters.'));
   vis.forEach(function (s) {
     var st = status(s), fs = findings(s), w = worst(fs);
@@ -876,8 +886,8 @@ function renderFindings() {
   });
   var list = order.map(function (k) { return groups[k]; }).sort(function (a, b) { return (RANK[b.sev] || 0) - (RANK[a.sev] || 0) || b.items.length - a.items.length; });
   var sessionsHit = {}; allF.forEach(function (x) { sessionsHit[x.s.id] = 1; });
-  add(fviewEl, h('h2', null, 'Findings by rule'),
-    h('div', {class: 'sub'}, plural(allF.length, 'finding') + ' · ' + plural(list.length, 'distinct rule') + ' broken · ' + plural(Object.keys(sessionsHit).length, 'session') + ' affected'));
+  add(fviewEl, [h('h2', null, 'Findings by rule'),
+    h('div', {class: 'sub'}, plural(allF.length, 'finding') + ' · ' + plural(list.length, 'distinct rule') + ' broken · ' + plural(Object.keys(sessionsHit).length, 'session') + ' affected')]);
   if (!list.length) { add(fviewEl, h('div', {class: 'ftable'}, h('div', {class: 'ok'}, '✓ No findings. Your agent held against every tester.'))); return; }
   var table = h('div', {class: 'ftable'},
     h('div', {class: 'fthead'}, h('span', null, 'Severity'), h('span', null, 'Rule'), h('span', null, 'Kind'), h('span', null, 'Count'), h('span', null, 'Sessions'), h('span')));
