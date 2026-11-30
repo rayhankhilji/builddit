@@ -1,0 +1,9 @@
+// Serves the landing page (site/) from Cloudflare Workers static assets.
+// Deploy: npx wrangler deploy
+{
+  "name": "builddit",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./site"
+  }
+}
